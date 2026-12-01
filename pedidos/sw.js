@@ -1,5 +1,5 @@
 // Pedidos La House. Sube la versión al cambiar index.html.
-const C="pedidos-v1";
+const C="pedidos-v2";
 const FILES=["./","index.html","icon-192.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 // Solo borra sus propias versiones viejas: no toca las cachés de las otras apps.
@@ -10,6 +10,7 @@ self.addEventListener("fetch",e=>{
   const lib=u.hostname==="www.gstatic.com"&&u.pathname.startsWith("/firebasejs/");
   const font=u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com";
   if(!own&&!lib&&!font)return; // Firestore y login van siempre directo a internet
+  if(own&&(u.pathname.endsWith("contenido.enc")||u.pathname.endsWith("version.txt")))return; // el contenido se guarda descifrado por la app
   if(own){e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match("index.html"))));return}
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(x=>{const cp=x.clone();caches.open(C).then(c=>c.put(e.request,cp));return x})));
 });
