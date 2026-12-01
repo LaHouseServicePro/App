@@ -66,7 +66,7 @@ function pendPop(list){
   const nuevos=list.filter(x=>!seen.includes(x.id));
   if(!nuevos.length)return;
   const names=nuevos.map(x=>x.name||x.user||"Alguien").join(", ");
-  if(document.visibilityState==="hidden"&&("Notification" in window)&&Notification.permission==="granted"&&navigator.serviceWorker){
+  if(("Notification" in window)&&Notification.permission==="granted"&&navigator.serviceWorker){
     navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+(nuevos.length===1?" quiere entrar.":" quieren entrar.")+" Toca para revisar.",icon:"icon-192.png",badge:"icon-192.png",tag:"lh-pend",renotify:true,data:{url:"accesos/"}})).catch(()=>{});
   }
   try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(_){}
@@ -85,7 +85,8 @@ function pendPop(list){
   d.querySelector("#popGo").onclick=mark;
   d.querySelector("#popNo").onclick=close;
   d.onclick=e=>{if(e.target===d)close()};
-  const a=d.querySelector("#popAsk");if(a)a.onclick=async()=>{try{await Notification.requestPermission()}catch(_){}a.remove()};
+  const a=d.querySelector("#popAsk");if(a)a.onclick=async()=>{let p="default";try{p=await Notification.requestPermission()}catch(_){}a.remove();
+    if(p==="granted"&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+(nuevos.length===1?" quiere entrar.":" quieren entrar.")+" Toca para revisar.",icon:"icon-192.png",badge:"icon-192.png",tag:"lh-pend",renotify:true})).catch(()=>{})};
 }
 const show=h=>{$("v").innerHTML=head+h};
 let busy=false,started=false,off=null;
