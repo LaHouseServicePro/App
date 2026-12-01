@@ -65,7 +65,8 @@ const BASE=location.origin;
 const APPS=[
  {k:"sp",name:"Servicio Pro",url:BASE+"/App/",vis:"servicepro_visitas"},
  {k:"emp",name:"Emplatado",url:BASE+"/App/emplatado/",vis:"emplatado_visitas",flag:"emplatado",key:"ek",ls:"lhm_k",enc:BASE+"/App/emplatado/contenido.enc",app:"la-house-emplatado"},
- {k:"bar",name:"Barra",url:BASE+"/App/barra/",vis:"barra_visitas",flag:"barra",key:"bk",ls:"lhb_k",enc:BASE+"/App/barra/contenido.enc",app:"la-house-barra"}];
+ {k:"bar",name:"Barra",url:BASE+"/App/barra/",vis:"barra_visitas",flag:"barra",key:"bk",ls:"lhb_k",enc:BASE+"/App/barra/contenido.enc",app:"la-house-barra"},
+ {k:"ped",name:"Pedidos",url:BASE+"/App/pedidos/",vis:"pedidos_visitas",flag:"pedidos"}];
 const ROLES=[["sc","Asesor de servicio"],["bt","Bartender"],["co","Cocinero(a)"],["cj","Cajero(a)"],["ho","Host"],["cv","Cover"],["le","Líder de turno"]];
 const roleName=r=>{const x=ROLES.find(y=>y[0]===r);return x?x[1]:(r||"")};
 const PIDE={servicepro:"sp",emplatado:"emp",barra:"bar"};
@@ -85,7 +86,7 @@ const fmtWhen=iso=>{if(!iso)return "";const d=new Date(iso),n=new Date();const h
   return dd===0?"hoy "+hm:dd===1?"ayer "+hm:dd<7?"hace "+dd+" días":d.toLocaleDateString("es-CO",{day:"numeric",month:"short"})};
 
 /* ---- claves de contenido (Emplatado y Barra) ---- */
-const SPK={k:"sp",name:"Servicio Pro",ls:"lh_spk",enc:BASE+"/App/contenido.enc"};const KEYAPPS=()=>[SPK].concat(APPS.filter(a=>a.flag));let SHOWK=false;
+const SPK={k:"sp",name:"Servicio Pro",ls:"lh_spk",enc:BASE+"/App/contenido.enc"};const KEYAPPS=()=>[SPK].concat(APPS.filter(a=>a.flag&&a.enc));let SHOWK=false;
 const getKey=a=>{try{return localStorage.getItem(a.ls)||""}catch(e){return ""}};
 async function checkKey(a,pass){
   const r=await fetch(a.enc+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("No encontré el contenido de "+a.name);
@@ -109,7 +110,7 @@ function loginForm(msg){
 function blocked(t){gate(`<div style="font-size:48px">🚫</div><h2>${esc(t)}</h2><p class="mut">Esta app es solo para administradores.</p><button class="btn" id="o2">Salir</button>`);$("o2").onclick=()=>signOut(auth).then(()=>location.reload())}
 
 /* ---- datos ---- */
-let TEAMP={},PROGS={},OPENP=null,ENTN=10,ME=null,STAFF=[],VIS={sp:{},emp:{},bar:{}},FILTER="all",Q="",LAST=null,seen=null;
+let TEAMP={},PROGS={},OPENP=null,ENTN=10,ME=null,STAFF=[],VIS={sp:{},emp:{},bar:{},ped:{}},FILTER="all",Q="",LAST=null,seen=null;
 const has=(s,a)=>a.k==="sp"?s.active===true:s[a.flag]===true;
 const isReq=s=>s.pending===true&&!APPS.some(a=>has(s,a));
 const pideOf=s=>PIDE[s.pide]||"sp";
@@ -122,7 +123,7 @@ async function setApps(id,want){
   const missing=[];
   for(const a of APPS){if(!(a.k in want))continue;const on=!!want[a.k];
     if(a.k==="sp"){d.active=on;await setDoc(doc(db,"team",id),{inactive:!on},{merge:true})}
-    else{d[a.flag]=on;if(on){const k=getKey(a);if(k)d[a.key]=k;else missing.push(a.name)}else delete d[a.key]}}
+    else{d[a.flag]=on;if(a.enc){if(on){const k=getKey(a);if(k)d[a.key]=k;else missing.push(a.name)}else delete d[a.key]}}}
   d.pending=false;
   await setDoc(r,d);
   const x=STAFF.find(y=>y.id===id);if(x)Object.assign(x,d);
@@ -151,7 +152,7 @@ function render(){
   const people=STAFF.filter(s=>!isReq(s)).filter(s=>FILTER==="all"?true:FILTER==="none"?!APPS.some(a=>has(s,a)):has(s,APPS.find(a=>a.k===FILTER)))
     .filter(s=>!q||[s.name,s.user,roleName(s.role)].join(" ").toLowerCase().includes(q))
     .sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
-  const keysOk=APPS.filter(a=>a.flag).every(a=>getKey(a));
+  const keysOk=APPS.filter(a=>a.flag&&a.enc).every(a=>getKey(a));
   $("main").innerHTML=`
   ${keysOk?"":`<div class="card" style="border-color:var(--yel)"><b>⚠️ Falta una clave de contenido.</b><p class="mut sm" style="margin-top:4px">Sin ella, las personas a las que les des Emplatado o Barra no podrán ver las recetas. Escríbela abajo, en «Claves de contenido».</p></div>`}
   <h2>Solicitudes${req.length?`<span class="badge">${req.length}</span>`:""}</h2>
@@ -244,7 +245,7 @@ function bind(){
     try{const r=doc(db,"staff",id);const d=await getDoc(r);const nd=Object.assign({},d.data(),{admin:on});if(on){nd.active=true;nd.pending=false;await setDoc(doc(db,"team",id),{inactive:false},{merge:true})}
       await setDoc(r,nd);Object.assign(s,nd);LAST=id;render();toast(on?"Ahora es administrador ✓":"Ya no es administrador")}catch(e){toast("No se pudo guardar.")}});
   m.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const id=b.dataset.del,s=STAFF.find(x=>x.id===id);if(!s)return;
-    if(!confirm(`¿Eliminar a ${s.name} (${s.user||""})?\n\nPierde el acceso a las 3 apps y sale de la lista. Esto no se puede deshacer.`))return;
+    if(!confirm(`¿Eliminar a ${s.name} (${s.user||""})?\n\nPierde el acceso a todas las apps y sale de la lista. Esto no se puede deshacer.`))return;
     b.disabled=true;try{await setDoc(doc(db,"team",id),{inactive:true},{merge:true}).catch(()=>{});await deleteDoc(doc(db,"staff",id));STAFF=STAFF.filter(x=>x.id!==id);render();toast(s.name+" eliminado")}
     catch(e){b.disabled=false;toast("No se pudo eliminar. Intenta de nuevo.")}});
   m.querySelectorAll("[data-no]").forEach(b=>b.onclick=async()=>{if(!confirm("¿Rechazar esta solicitud?"))return;const id=b.dataset.no;
@@ -276,7 +277,7 @@ function bind(){
 }
 
 // a quien tenga Emplatado/Barra sin la clave guardada, se la pone
-async function backfillKeys(){for(const a of APPS.filter(x=>x.flag)){const k=getKey(a);if(!k)continue;
+async function backfillKeys(){for(const a of APPS.filter(x=>x.flag&&x.enc)){const k=getKey(a);if(!k)continue;
   for(const s of STAFF){if(s[a.flag]===true&&s[a.key]!==k){try{const r=doc(db,"staff",s.id);const d=await getDoc(r);await setDoc(r,Object.assign({},d.data(),{[a.key]:k}));s[a.key]=k}catch(_){}}}}}
 
 /* ---- avisos ---- */

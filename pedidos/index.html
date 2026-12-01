@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedidos La House</title>
+<meta name="theme-color" content="#d8402a">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro, directo, de cocina; se lee en 3 segundos en un celular con las manos ocupadas
+   IDEA: la pizarra de turno pegada en la puerta del cuarto frío
+   PICTURE: la tarjeta "Ahora" con la cuenta regresiva del próximo cierre de pedido
+   COLOUR and TYPE: blanco, tinta casi negra, rojo tomate dominante, verde oliva de apoyo; Outfit + Figtree
+   LAYOUT: encabezado con selector de persona, pestañas grandes, una columna en celular */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1c1a17,#f3efe9);--mute:light-dark(#6b655d,#a8a198);
+--line:light-dark(#e8e3dc,#2c2925);--soft:light-dark(#f6f3ef,#1d1a17);
+--red:#d8402a;--redsoft:light-dark(#fde9e5,#3a1c16);--olive:light-dark(#4b5d2e,#a9c07a);--olsoft:light-dark(#eef2e4,#232a17);
+--blue:light-dark(#2b5f8a,#8cb8de);--blsoft:light-dark(#e6eff7,#16222d);--amb:light-dark(#9a6a00,#e6b94d);--amsoft:light-dark(#fbf1d9,#2e2512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--red);color:#fff;padding:18px 0 0}
+header h1{font-size:clamp(24px,5vw,34px);font-weight:800}
+header p{margin:2px 0 12px;opacity:.9;font-size:15px}
+.who{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none}
+.who button{flex:none;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:99px;padding:0 16px;height:40px;font:600 15px Figtree,sans-serif;cursor:pointer}
+.who button[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;border:0;background:none;color:var(--mute);font:600 16px Figtree,sans-serif;height:52px;padding:0 14px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+button:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+main{padding:22px 0 60px}
+.now{background:var(--ink);color:var(--bg);border-radius:20px;padding:clamp(20px,4vw,32px);display:grid;gap:6px}
+.now .lab{font-size:15px;opacity:.75}
+.now h2{font-size:clamp(26px,5vw,40px);font-weight:800}
+.now .cd{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(44px,11vw,84px);line-height:1;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.now .sub{font-size:16px;opacity:.85}
+.alerts{display:grid;gap:10px;margin:16px 0}
+.al{display:block;background:var(--amsoft);border-radius:14px;padding:12px 16px}
+.al b{color:var(--amb)}
+h3.sec{font-size:22px;margin:28px 0 12px}
+.list{display:grid;gap:10px}
+.ev{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.ev .t{font-family:Outfit,sans-serif;font-weight:700;font-size:19px;white-space:nowrap;line-height:1.2}
+.ev .t small{display:block;font:500 12px Figtree,sans-serif;color:var(--mute)}
+.ev h4{margin:0 0 2px;font-size:17px;font-weight:600}
+.ev p{margin:0;color:var(--mute);font-size:15px}
+.ev .ppl{margin-top:6px;font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;margin-right:6px;margin-bottom:4px}
+.k-pedido .tag{background:var(--redsoft);color:var(--red)}
+.k-llega .tag{background:var(--olsoft);color:var(--olive)}
+.k-despacho .tag{background:var(--blsoft);color:var(--blue)}
+.k-aviso .tag{background:var(--amsoft);color:var(--amb)}
+.k-pedido{border-left:5px solid var(--red)}.k-llega{border-left:5px solid var(--olive)}.k-despacho{border-left:5px solid var(--blue)}.k-aviso{border-left:5px solid var(--amb)}
+.st{font-weight:600;font-size:14px}.st.open{color:var(--olive)}.st.closed{color:var(--mute)}.st.hot{color:var(--red)}
+.empty{padding:20px;border:1.5px dashed var(--line);border-radius:16px;color:var(--mute);text-align:center}
+.wk{font:600 14px Figtree,sans-serif;color:var(--mute);margin:14px 0 6px}.wk:first-child{margin-top:0}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days button{width:100%;height:64px;padding:0;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer;display:grid;place-content:center;gap:0}
+.days button b{font:800 clamp(17px,4.5vw,20px) Outfit,sans-serif}
+.days button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.days button.today:not([aria-pressed=true]){border-color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--bg)}
+.card h3{font-size:20px;margin-bottom:4px}
+.card .meta{color:var(--mute);font-size:14px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--soft);border-radius:10px;padding:6px 12px;font-size:15px}
+.note{margin-top:12px;background:var(--amsoft);border-radius:12px;padding:10px 14px;font-size:15px}
+.rule{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.rule .ic{width:44px;height:44px;border-radius:12px;background:var(--redsoft);color:var(--red);display:grid;place-items:center}
+.rule p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.rule h3{font-size:18px}
+.person{display:flex;gap:14px;align-items:center}
+.av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 20px Outfit,sans-serif}
+.person p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.person ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.foot{color:var(--mute);font-size:13px;margin-top:30px}
+.days button i{width:6px;height:6px;border-radius:50%;background:var(--red);margin:3px auto 0}
+.days button.fd:not([aria-pressed=true]){background:var(--redsoft)}
+.days button[aria-pressed=true] i{background:#fff}
+.leg{font-size:13px;color:var(--mute);margin-top:8px;display:flex;align-items:center;gap:6px}.leg i{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.ev.fe{opacity:.7;border-style:dashed}
+.fr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fr:last-child{border:0}.fr b{text-transform:capitalize}.fr span{color:var(--mute)}
+.inst{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(0,0,0,.18);border-radius:14px;padding:8px 8px 8px 14px;margin:10px 0 4px;font-size:15px}
+.inst button{flex:none;border:0;background:#fff;color:var(--red);font:700 15px Figtree,sans-serif;border-radius:10px;height:40px;padding:0 16px;cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:600;font-size:15px;min-height:40px;padding:0 12px 0 8px;border-radius:10px;background:rgba(0,0,0,.18)}
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}
+.gate .box{max-width:380px;display:grid;gap:12px;justify-items:center}
+.gate h2{font-size:26px}.gate p{margin:0;color:var(--mute)}
+.gbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:14px;font:700 16px Figtree,sans-serif;text-decoration:none;border:1.5px solid var(--line);color:var(--ink);background:var(--bg);cursor:pointer}
+.gbtn.pk{background:var(--red);border-color:var(--red);color:#fff}.gbtn.wa{background:#25d366;border-color:#25d366;color:#04210f}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{opacity:.55}}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><div class="box" id="gi"><p>Cargando…</p></div></div>
+<div id="appw" hidden>
+<header><div class="wrap">
+  <div class="top"><a class="back" href="../equipo/">‹ La House</a></div>
+  <h1>Pedidos La House</h1>
+  <p>¿Quién eres? Toca tu nombre para ver solo lo tuyo.</p>
+  <div class="who" id="who"></div>
+</div></header>
+<nav><div class="wrap" role="tablist" id="tabs">
+  <button role="tab" data-v="hoy" aria-selected="true">Hoy</button>
+  <button role="tab" data-v="semana">Semana</button>
+  <button role="tab" data-v="pedir">Qué se pide</button>
+  <button role="tab" data-v="reglas">Reglas</button>
+  <button role="tab" data-v="equipo">Equipo</button>
+</div></nav>
+<main class="wrap">
+  <section id="v-hoy">
+    <div class="now" id="now"></div>
+    <div class="alerts" id="alerts"></div>
+    <h3 class="sec" id="hoyT">Hoy</h3>
+    <div class="list" id="hoyL"></div>
+  </section>
+  <section id="v-semana" hidden>
+    <div id="days"></div>
+    <h3 class="sec" id="semT"></h3>
+    <div class="alerts" id="semF"></div>
+    <div class="list" id="semL"></div>
+    <h3 class="sec">Próximos festivos</h3>
+    <div class="card" id="prox"></div>
+  </section>
+  <section id="v-pedir" hidden><div class="grid2" id="pedir"></div></section>
+  <section id="v-reglas" hidden><div class="grid2" id="reglas"></div></section>
+  <section id="v-equipo" hidden><div class="grid2" id="equipo"></div></section>
+  <p class="foot">Basado en el Manual de programación y procedimiento de pedidos 2.0 · La House Medellín. Las horas se calculan con el reloj de tu celular.</p>
+</main>
+</div>
+
+<script>
+{
+const P=['Todos','Alejandra','Laura','Laura Catalina','Juan y Jonathan','Ruby','Lorena','Carolina'];
+const DN=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const DS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const KL={pedido:'Pedido',llega:'Llega',despacho:'Despacho',aviso:'Aviso'};
+const nthFri=d=>d.getDay()===5&&Math.ceil(d.getDate()/7);
+// Festivos de Colombia (Ley 51 de 1983 / Ley Emiliani)
+const HC={};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
+const dk=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+function hols(y){if(HC[y])return HC[y];const M={};
+ const add=(d,n)=>{M[dk(d)]=n};
+ const mon=d=>{const x=new Date(d);while(x.getDay()!==1)x.setDate(x.getDate()+1);return x};
+ const ed=n=>{const x=easter(y);x.setDate(x.getDate()+n);return x};
+ [[0,1,'Año Nuevo'],[4,1,'Día del Trabajo'],[6,20,'Día de la Independencia'],[7,7,'Batalla de Boyacá'],[11,8,'Inmaculada Concepción'],[11,25,'Navidad']].forEach(([m,d,n])=>add(new Date(y,m,d),n));
+ [[0,6,'Reyes Magos'],[2,19,'San José'],[5,29,'San Pedro y San Pablo'],[7,15,'Asunción de la Virgen'],[9,12,'Día de la Raza'],[10,1,'Todos los Santos'],[10,11,'Independencia de Cartagena']].forEach(([m,d,n])=>add(mon(new Date(y,m,d)),n));
+ add(ed(-3),'Jueves Santo');add(ed(-2),'Viernes Santo');
+ add(mon(ed(39)),'Ascensión del Señor');add(mon(ed(60)),'Corpus Christi');add(mon(ed(68)),'Sagrado Corazón');
+ return HC[y]=M}
+const fest=d=>hols(d.getFullYear())[dk(d)]||null;
+const lunesFest=d=>{const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return fest(m)};
+const fmt=d=>`${DN[d.getDay()].toLowerCase()} ${d.getDate()} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]}`;
+// d: días de la semana; t: hora límite "HH:MM"; r: rango de horas
+const E=[
+ {d:[2],t:'22:00',k:'pedido',ti:'Pedido CEDI a proveedores',de:'Insumos generales, verduras y proteínas. Alejandra pasa el pedido a Laura y Laura pide a proveedores. Llega el jueves de 9 a 12m.',w:['Alejandra','Laura']},
+ {d:[5],t:'10:00',k:'pedido',ti:'Pedido CEDI a proveedores',de:'Insumos generales, verduras y proteínas. Alejandra pasa el pedido a Laura y Laura pide a proveedores. Llega el lunes de 9 a 12m.',w:['Alejandra','Laura']},
+ {d:[4],r:'9:00–12m',s:'09:00',k:'llega',ti:'Llega al CEDI el pedido del martes',de:'Revisar todo hoy mismo: fritos y cadena de frío. Solo hay 24 horas para reclamar al proveedor. Porcionar hoy.',w:['Alejandra','Laura','Carolina']},
+ {d:[1],r:'9:00–12m',s:'09:00',k:'llega',ti:'Llega al CEDI el pedido del viernes',de:'Revisar todo hoy mismo: fritos y cadena de frío. Solo hay 24 horas para reclamar al proveedor. Porcionar hoy.',w:['Alejandra','Laura','Carolina']},
+ {d:[2],r:'9:00–12m',s:'09:00',k:'llega',ti:'Llega la tocineta',de:'Único día de entrega: el proveedor tiene ruta exclusiva el martes.',w:['Laura','Alejandra']},
+ {d:[2,4],r:'9:00–12m',s:'09:00',k:'llega',ti:'Llegan panes y tortillas',de:'Entregan martes o jueves.',w:['Laura','Alejandra']},
+ {d:[1,4],t:'18:00',k:'pedido',ti:'Sedes piden producto final al CEDI',de:'Cocina El Barrio y Cocina Provenza pasan su pedido a Laura Catalina. Obligatorio antes de las 6:00 PM.',w:['Alejandra','Juan y Jonathan','Laura Catalina']},
+ {d:[2,5],r:'11 AM–3 PM',s:'11:00',k:'despacho',ti:'Despacho CEDI a sedes',de:'Alejandra prepara, Laura Catalina revisa y cada cocina recoge en el CEDI. Mínimo tiempo fuera de congelación. La sede revisa la calidad hoy mismo: después no se aceptan quejas.',w:['Alejandra','Laura Catalina','Juan y Jonathan']},
+ {d:[0,3,5],t:'22:00',k:'pedido',ti:'Fruver e insumos de sede',de:'Solo productos de la lista autorizada (ver "Qué se pide"). Las cocinas piden a Laura.',w:['Alejandra','Juan y Jonathan','Laura']},
+ {d:[0],t:'22:00',k:'pedido',ti:'Pedido de barra',de:'Frutas de barra, hierbabuena, azúcar, sal, cerezas, nuez moscada. Indispensable para los siropes del inicio de semana de ambas sedes.',w:['Laura']},
+ {d:[5],t:'14:00',k:'pedido',ti:'Pedido de aseo',c:d=>nthFri(d)===1||nthFri(d)===3,de:'Solo 1er y 3er viernes del mes. Ruby pide a Laura. Si llega después de las 2:00 PM, se procesa el lunes y llega el martes.',w:['Ruby','Laura']},
+ {d:[4],t:'23:59',lab:'Todo el día',k:'pedido',ti:'Desechables y papelería',de:'Lorena revisa las sedes y pide a Laura. Llega el viernes para cubrir el fin de semana y la semana siguiente.',w:['Lorena','Laura']},
+ {d:[5],r:'Durante el día',s:'08:00',k:'llega',ti:'Llegan desechables y papelería',de:'Stock para el fin de semana (flujo alto) y toda la semana siguiente.',w:['Lorena','Laura']},
+ {d:[3],t:'22:00',k:'pedido',rf:1,c:d=>!!lunesFest(d),ti:'Refuerzo CEDI por lunes festivo',de:'Solo en semanas con lunes festivo: el CEDI puede hacer un pedido de refuerzo para garantizar el abastecimiento de las sedes.',w:['Alejandra','Laura']},
+ {d:[3,5],r:'Durante el día',s:'08:00',k:'aviso',ti:'Revisar el consolidado del pedido (WhatsApp)',de:'Laura manda al grupo de WhatsApp un documento con todo lo que el CEDI va a recibir de los proveedores en la próxima entrega. Alejandra y Carolina deben revisarlo: si falta un producto o hay una cantidad equivocada, avisan de inmediato para que Laura lo corrija con el proveedor antes de que llegue. Ojo: esto revisa lo que se pidió; lo que llega se revisa el día de la entrega.',w:['Laura','Alejandra','Carolina']},
+];
+let me='Todos';try{me=localStorage.getItem('lh-who')||'Todos'}catch(e){}
+if(!P.includes(me))me='Todos';
+let selIdx=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mine=e=>me==='Todos'||e.w.includes(me);
+const onDate=(e,d)=>e.d.includes(d.getDay())&&(!e.c||e.c(d));
+const at=(d,hm)=>{const [h,m]=hm.split(':').map(Number);const x=new Date(d);x.setHours(h,m,0,0);return x};
+const h12=hm=>{let [h,m]=hm.split(':').map(Number);if(hm==='23:59')return 'Todo el día';const ap=h<12?'AM':'PM';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+' '+ap};
+const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;
+ return d?`${d}d ${h}h ${m}m`:h?`${h}h ${String(m).padStart(2,'0')}m`:`${m}:${String(ss).padStart(2,'0')}`};
+const sortKey=e=>e.t||e.s||'00:00';
+
+function evHTML(e,d,live){
+ let st='';const fe=fest(d)&&!e.rf;
+ if(fe)st='<span class="st hot">Festivo: confirmar con el calendario de Laura</span>';
+ else if(live&&e.k==='pedido'){const lim=at(d,e.t),left=lim-new Date();
+  st=left<=0?'<span class="st closed">Cerrado</span>':left<3*3600e3?`<span class="st hot">Cierra en ${dur(left)}</span>`:'<span class="st open">Abierto</span>'}
+ const time=e.t?`${e.lab||h12(e.t)}<small>${e.lab?'':'límite'}</small>`:`${esc(e.r)}`;
+ return `<article class="ev k-${e.k}${fe?' fe':''}"><div class="t">${time}</div><div>
+ <span class="tag">${KL[e.k]}</span>${st}
+ <h4>${esc(e.ti)}</h4><p>${esc(e.de)}</p>
+ <div class="ppl"><b>Responsables:</b> ${e.w.map(esc).join(', ')}</div></div></article>`}
+
+function nextDeadline(){
+ const now=new Date();
+ for(let i=0;i<9;i++){const d=new Date(now);d.setDate(now.getDate()+i);
+  if(fest(d))continue;
+  const c=E.filter(e=>e.k==='pedido'&&mine(e)&&onDate(e,d)).map(e=>({e,lim:at(d,e.t),d})).filter(x=>x.lim>now).sort((a,b)=>a.lim-b.lim);
+  if(c.length)return c[0]}
+ return null}
+
+function renderNow(){
+ const n=nextDeadline(),now=new Date();
+ if(!n){$('now').innerHTML='<span class="lab">Próximo cierre de pedido</span><h2>Nada pendiente esta semana</h2>';return}
+ const same=n.d.toDateString()===now.toDateString();
+ const tm=new Date(now);tm.setDate(now.getDate()+1);
+ const when=same?'Hoy':n.d.toDateString()===tm.toDateString()?'Mañana':DN[n.d.getDay()];
+ const left=n.lim-now;
+ $('now').innerHTML=`<span class="lab">Próximo cierre de pedido${me==='Todos'?'':' para '+esc(me)}</span>
+ <h2>${esc(n.e.ti)}</h2>
+ <div class="cd${left<3600e3?' pulse':''}">${dur(left)}</div>
+ <span class="sub">${when}, ${n.e.lab?'hasta el final del día':'antes de las '+h12(n.e.t)} · ${n.e.w.map(esc).join(', ')}</span>`}
+
+function renderAlerts(){
+ const d=new Date(),a=[];
+ const fh=fest(d);
+ if(fh)a.push(`<b>Hoy es festivo (${esc(fh)}).</b> Los proveedores no trabajan. Sigue el calendario especial de Laura.`);
+ for(let i=1;i<=7;i++){const x=new Date(d);x.setDate(d.getDate()+i);const n=fest(x);
+  if(n)a.push(`<b>Festivo el ${fmt(x)} (${esc(n)}).</b> Los proveedores no trabajan: proyecta tu stock con tiempo. Laura entrega un calendario especial esta semana.${x.getDay()===1?' Como es lunes festivo, el CEDI puede hacer refuerzo el miércoles hasta las 10 PM.':''}`)}
+ if(d.getDate()===1||d.getDate()===16)a.push('<b>Hoy es día de inventario.</b> El foco es el control de existencias. Solo se piden los pedidos del cronograma; si no coinciden, la entrega a sedes tarda 2 días hábiles.');
+ const tm=new Date(d);tm.setDate(d.getDate()+1);
+ if(tm.getDate()===1||tm.getDate()===16)a.push('<b>Mañana es día de inventario.</b> Anticipa lo que necesites.');
+ if(d.getDay()===5&&!(nthFri(d)===1||nthFri(d)===3)&&(me==='Todos'||me==='Ruby'))a.push('<b>Hoy no hay pedido de aseo.</b> Se hace solo el 1er y 3er viernes del mes.');
+ $('alerts').innerHTML=a.map(x=>`<div class="al">${x}</div>`).join('')}
+
+function renderHoy(){
+ const d=new Date(),L=E.filter(e=>mine(e)&&onDate(e,d)).sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
+ $('hoyT').textContent=`Hoy, ${DN[d.getDay()].toLowerCase()} ${d.getDate()}`;
+ $('hoyL').innerHTML=L.length?L.map(e=>evHTML(e,d,true)).join(''):'<div class="empty">Hoy no tienes pedidos, entregas ni despachos programados.</div>'}
+
+function weekDates(){const t=new Date(),r=[];for(let i=0;i<14;i++){const d=new Date(t);d.setDate(t.getDate()+i);r.push(d)}return r}
+function renderSemana(){
+ const ws=weekDates();
+ const btn=(d,i)=>`<button data-i="${i}" class="${i===0?'today':''}${fest(d)?' fd':''}" aria-pressed="${i===selIdx}" aria-label="${DN[d.getDay()]} ${d.getDate()}${fest(d)?' festivo':''}">${i===0?'Hoy':DS[d.getDay()]}<b>${d.getDate()}</b>${fest(d)?'<i></i>':''}</button>`;
+ const anyF=ws.some(x=>fest(x));
+ $('days').innerHTML=`<div class="wk">Próximos 7 días</div><div class="days">${ws.slice(0,7).map((d,i)=>btn(d,i)).join('')}</div><div class="wk">Siguientes 7 días</div><div class="days">${ws.slice(7).map((d,i)=>btn(d,i+7)).join('')}</div>${anyF?'<div class="leg"><i></i>Festivo</div>':''}`;
+ const d=ws[selIdx];
+ const fn=fest(d);
+ $('semF').innerHTML=fn?`<div class="al"><b>Festivo: ${esc(fn)}.</b> Los proveedores no trabajan. Los horarios de este día se confirman con el calendario especial de Laura.</div>`:'';
+ const L=E.filter(e=>mine(e)&&onDate(e,d)).sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
+ $('semT').textContent=`${DN[d.getDay()]} ${d.getDate()}`;
+ $('semL').innerHTML=L.length?L.map(e=>evHTML(e,d,d.toDateString()===new Date().toDateString())).join(''):'<div class="empty">Nada programado este día.</div>';
+ const up=[],t=new Date();t.setHours(0,0,0,0);
+ for(let i=0;i<400&&up.length<8;i++){const x=new Date(t);x.setDate(t.getDate()+i);const n=fest(x);if(n)up.push([x,n])}
+ $('prox').innerHTML=up.map(([x,n])=>`<div class="fr"><b>${esc(fmt(x))}</b><span>${esc(n)}${x.getDay()===1?' · refuerzo CEDI el miércoles':''}</span></div>`).join('')}
+
+const FRUVER=['Champiñones','Cilantro','Tomate larga vida','Tomate chonto','Cogollos','Cebolla blanca','Cebolla morada','Aguacate hass','Repollo','Zanahoria','Plátano verde'];
+const INS=['Totopos','Pastas','Aceite de oliva','Aceite de girasol','Aceite de freidora','Mantequilla','Paprika','Sal y pimienta','Ripio de papa','Azúcar','Salsa de tomate','Pan baguette','Pan tajado','Huevos','Jamón'];
+const BARRA=['Frutas de barra','Hierbabuena','Azúcar','Sal','Cerezas','Nuez moscada','Insumos exclusivos de barra'];
+const chips=a=>`<div class="chips">${a.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+$('pedir').innerHTML=`
+<div class="card"><h3>Fruver de sede</h3><div class="meta">Dom, Mié y Vie antes de 10 PM · Cocinas piden a Laura</div>${chips(FRUVER)}
+<div class="note">Solo para preparar ensalada de repollo, pico de gallo, guacamoles, cogollos de lechuga, tomate y cebolla.</div></div>
+<div class="card"><h3>Insumos de sede</h3><div class="meta">Dom, Mié y Vie antes de 10 PM · Cocinas piden a Laura</div>${chips(INS)}
+<div class="note">La mantequilla se pide siempre junto con el aceite de freidora.</div></div>
+<div class="card"><h3>Barra</h3><div class="meta">Domingo antes de 10 PM · Laura</div>${chips(BARRA)}</div>
+<div class="card"><h3>Producto final del CEDI</h3><div class="meta">Lun y Jue antes de 6 PM · Cocinas piden a Laura Catalina</div>
+<p style="margin:0">Proteínas y materias primas de cocina. <b>Las sedes ya no las piden a proveedores</b>: se abastecen del CEDI. Despacho martes y viernes, 11 AM a 3 PM.</p></div>
+<div class="card"><h3>CEDI a proveedores</h3><div class="meta">Mar antes de 10 PM y Vie antes de 10 AM · Alejandra pide a Laura</div>${chips(['Insumos generales','Verduras','Proteínas'])}</div>
+<div class="card"><h3>Aseo, desechables y papelería</h3><div class="meta">Aseo: 1er y 3er viernes antes de 2 PM (Ruby) · Desechables y papelería: cada jueves (Lorena)</div>
+<p style="margin:0">Todo se pide a Laura.</p></div>`;
+
+const ic={
+ check:'<path d="M5 12l4 4 10-10"/>',num:'<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
+ snow:'<path d="M12 2v20M4 7l16 10M20 7L4 17"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ rec:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+ knife:'<path d="M4 20L18 6a3 3 0 014 4L9 20z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const svg=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>`;
+const R=[
+ ['num','Cantidades exactas','Prohibido enviar pedidos abiertos. Cada ítem con su cantidad: unidades, kilos o paquetes.'],
+ ['tag','Un pedido por sede','Cada solicitud se envía por separado e indicando claramente la sede.'],
+ ['check','Revisión en el CEDI','Revisar todo el mismo día de la entrega. Solo hay 24 horas para reclamar al proveedor.'],
+ ['check','Revisión en la sede','Verificar la calidad el mismo día que llega del CEDI. Si no se reporta ese día, no se aceptan quejas ni bajas.'],
+ ['snow','Cadena de frío','Revisar con cuidado los fritos. Dejar los pedidos fuera de congelación el menor tiempo posible.'],
+ ['knife','Porcionar el mismo día','Prohibido acumular semanas de producto sin porcionar. Responsable: Alejandra.'],
+ ['clock','Inventario: días 1 y 16','Solo se hacen los pedidos del cronograma. Si no coinciden, la entrega a sedes tarda 2 días hábiles.'],
+ ['cal','Festivos','Los proveedores no trabajan. Cada sede proyecta su stock; Laura entrega un calendario especial la semana anterior.'],
+ ['cal','Lunes festivo','El CEDI puede hacer un pedido de refuerzo el miércoles hasta las 10 PM.'],
+ ['check','Consolidado por WhatsApp','Miércoles y viernes Laura envía al grupo el pedido consolidado que recibirá el CEDI. Alejandra y Carolina lo revisan y avisan de inmediato faltantes o errores, para corregirlos con el proveedor a tiempo.'],
+ ['rec','Compras de emergencia','Toda compra directa (D1, PriceSmart, arepas de mote, etc.) se reporta a administración para control de costos.'],
+ ['tag','Canal único: Laura','Todos los pedidos de cocina, aseo, papelería y desechables se gestionan con Laura, sin excepción.'],
+];
+$('reglas').innerHTML=R.map(([k,t,p])=>`<div class="card rule"><div class="ic">${svg(k)}</div><div><h3>${esc(t)}</h3><p>${esc(p)}</p></div></div>`).join('');
+
+const T=[
+ ['Laura','Gestión de compras CEDI y La House',['Canal único con proveedores','Recibe todos los pedidos','Envía el consolidado por WhatsApp miércoles y viernes']],
+ ['Alejandra','Líder de producción CEDI y cocina El Barrio',['Pide al CEDI martes y viernes','Revisa y porciona lo que llega','Prepara los despachos a sedes']],
+ ['Laura Catalina','Inventarios y despachos a sedes',['Recibe los pedidos de las sedes (lun y jue)','Revisa los despachos']],
+ ['Juan y Jonathan','Líderes de cocina Provenza',['Piden producto final al CEDI','Piden fruver e insumos de sede','Recogen y revisan su pedido']],
+ ['Carolina','Auxiliar del CEDI',['Revisa con Alejandra el consolidado que Laura envía por WhatsApp (mié y vie) y avisa faltantes o errores']],
+ ['Ruby','Servicios generales',['Pedido de aseo: 1er y 3er viernes']],
+ ['Lorena','Control de desechables y papelería',['Revisa sedes y pide cada jueves']],
+];
+$('equipo').innerHTML=T.map(([n,r,l])=>`<div class="card"><div class="person"><div class="av">${esc(n[0])}</div><div><h3>${esc(n)}</h3><p>${esc(r)}</p></div></div><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+
+function renderWho(){$('who').innerHTML=P.map(p=>`<button aria-pressed="${p===me}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}
+function all(){renderWho();renderNow();renderAlerts();renderHoy();renderSemana()}
+
+$('who').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;me=b.dataset.p;try{localStorage.setItem('lh-who',me)}catch(e){}all()});
+$('days').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;selIdx=+b.dataset.i;renderSemana()});
+const V=['hoy','semana','pedir','reglas','equipo'];
+function show(v){if(!V.includes(v))v='hoy';for(const x of V)$('v-'+x).hidden=x!==v;
+ for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.v===v)}
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(e){location.hash=b.dataset.v}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+all();
+setInterval(()=>{renderNow();if(!$('v-hoy').hidden)renderHoy()},1000);
+}
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,onSnapshot,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const CONFIG={"apiKey": "AIzaSyBYALdajSTvkyBiKIQobsQyNLhapFUYINo", "authDomain": "la-house-service-pro.firebaseapp.com", "projectId": "la-house-service-pro", "storageBucket": "la-house-service-pro.firebasestorage.app", "messagingSenderId": "49435128726", "appId": "1:49435128726:web:0978e5ca2fa46a5ee7a3b7"};
+const ADMIN_EMAILS=["machado.rarm@gmail.com"];
+const ADMIN_WA="573337196715";
+const HUB="../equipo/";
+const fb=initializeApp(CONFIG);const auth=getAuth(fb);const db=getFirestore(fb);
+const g=document.getElementById("gate"),gi=document.getElementById("gi"),aw=document.getElementById("appw");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gate=h=>{aw.hidden=true;g.hidden=false;gi.innerHTML=h};
+const open=()=>{g.hidden=true;aw.hidden=false};
+const okKey="lhp_ok";
+const remember=uid=>{try{localStorage.setItem(okKey,uid)}catch(_){}};
+const forget=()=>{try{localStorage.removeItem(okKey)}catch(_){}};
+const remembered=uid=>{try{return localStorage.getItem(okKey)===uid}catch(_){return false}};
+let watch=null;
+function noAccess(s){
+  const txt=`Hola, soy ${s&&s.name||""}. Quiero acceso a la app de Pedidos de La House con mi usuario ${s&&s.user||""}. 🙏`;
+  gate(`<div style="font-size:48px">🔒</div><h2>Sin acceso a Pedidos</h2><p>Tu usuario todavía no tiene acceso a esta app. Pídeselo a tu líder y, apenas lo active, se abre sola.</p>
+  <a class="gbtn wa" target="_blank" rel="noopener" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(txt)}">📲 Pedir acceso por WhatsApp</a>
+  <a class="gbtn" href="${HUB}">‹ Volver a La House</a>`);
+}
+async function start(user){
+  const admin=ADMIN_EMAILS.includes(String(user.email||"").toLowerCase());
+  if(admin){open();return}
+  let s=null;
+  try{const d=await getDoc(doc(db,"staff",user.uid));s=d.exists()?d.data():null}
+  catch(e){if(remembered(user.uid)){open();return}
+    gate(`<div style="font-size:48px">📶</div><h2>Sin conexión</h2><p>No pudimos revisar tu acceso. Conéctate a internet e intenta de nuevo.</p><button class="gbtn pk" onclick="location.reload()">Reintentar</button>`);return}
+  const ok=!!s&&(s.pedidos===true||(s.admin===true&&s.active===true));
+  if(ok){remember(user.uid);open();
+    setDoc(doc(db,"pedidos_visitas",user.uid),{name:s.name||"",last:new Date().toISOString(),n:increment(1)},{merge:true}).catch(()=>{})}
+  else{forget();noAccess(s)}
+  if(watch)watch();
+  watch=onSnapshot(doc(db,"staff",user.uid),sn=>{const d=sn.data();const now=!!d&&(d.pedidos===true||(d.admin===true&&d.active===true));
+    if(now&&!ok){location.reload()}else if(!now&&ok){forget();noAccess(d)}},()=>{});
+}
+onAuthStateChanged(auth,u=>{
+  if(u){start(u);return}
+  forget();
+  gate(`<div style="font-size:48px">📦</div><h2>Pedidos La House</h2><p>Entra con tu usuario de La House para ver el cronograma de pedidos.</p><a class="gbtn pk" href="${HUB}">Entrar a La House</a>`);
+});
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

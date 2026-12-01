@@ -39,7 +39,8 @@ const B=location.origin;
 const APPS=[
  {k:"sp",name:"Servicio Pro",desc:"Entrenamiento del equipo",ic:"⭐",bg:"#3a2a00",url:B+"/App/",has:s=>s.active===true},
  {k:"emp",name:"Manual de Emplatado",desc:"Fichas de cocina",ic:"🍽️",bg:"#3a1424",url:B+"/App/emplatado/",has:s=>s.emplatado===true},
- {k:"bar",name:"Manual de Barra",desc:"Recetas de barra",ic:"🍹",bg:"#1b1328",url:B+"/App/barra/",has:s=>s.barra===true}];
+ {k:"bar",name:"Manual de Barra",desc:"Recetas de barra",ic:"🍹",bg:"#1b1328",url:B+"/App/barra/",has:s=>s.barra===true},
+ {k:"ped",name:"Pedidos",desc:"Cronograma y procedimiento de pedidos",ic:"📦",bg:"#3a1a12",url:B+"/App/pedidos/",has:s=>s.pedidos===true}];
 const ROLES=[["sc","Asesor de servicio"],["bt","Bartender"],["co","Cocinero(a)"],["cj","Cajero(a)"],["ho","Host"],["cv","Cover"],["le","Líder de turno"]];
 const roleName=r=>{const x=ROLES.find(y=>y[0]===r);return x?x[1]:(r||"")};
 const fb=initializeApp(CONFIG);const auth=getAuth(fb);const db=getFirestore(fb);
@@ -122,14 +123,14 @@ function paint(user,s){
     <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(txt)}">📲 Escribirle al líder</a><div style="margin-top:18px">${carta}</div>${outB}`);
   }
   $("out").onclick=()=>signOut(auth).then(()=>location.reload());
-  if(s.admin&&!pendOff){try{pendOff=onSnapshot(collection(db,"staff"),sn=>{const n=sn.docs.filter(d=>{const x=d.data();return x&&x.pending===true&&!x.active&&x.emplatado!==true&&x.barra!==true}).length;
+  if(s.admin&&!pendOff){try{pendOff=onSnapshot(collection(db,"staff"),sn=>{const n=sn.docs.filter(d=>{const x=d.data();return x&&x.pending===true&&!x.active&&x.emplatado!==true&&x.barra!==true&&x.pedidos!==true}).length;
     const el=document.getElementById("pc");if(el){el.style.display=n?"inline":"none";el.textContent=n}
     try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(_){}},()=>{})}catch(_){}}
   else if(s.admin){/* repaint keeps listener */}
 }
 async function start(user){
   if(started)return;started=true;
-  if(ADMIN_EMAILS.includes(String(user.email||"").toLowerCase())){paint(user,{name:"Administrador",user:String(user.email||""),active:true,emplatado:true,barra:true,admin:true});return}
+  if(ADMIN_EMAILS.includes(String(user.email||"").toLowerCase())){paint(user,{name:"Administrador",user:String(user.email||""),active:true,emplatado:true,barra:true,pedidos:true,admin:true});return}
   show(`<p>Cargando…</p>`);
   let s=null;try{const d=await getDoc(doc(db,"staff",user.uid));s=d.exists()?d.data():null}catch(e){started=false;show(`<p>Sin conexión. Revisa tu internet e intenta de nuevo.</p><button class="btn" onclick="location.reload()">Reintentar</button>`);return}
   if(!s){if(busy)return;started=false;complete(user);return}
