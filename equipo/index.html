@@ -26,6 +26,11 @@ label{display:block;text-align:left;font-weight:700;font-size:14px;margin:12px 0
 .sep{border-top:1px solid var(--line);margin:24px 0 8px;padding-top:16px}
 .how{margin-top:22px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.how summary{cursor:pointer;font-weight:800;color:var(--yel)}.hw{margin-top:10px}.hw b{color:#fff}.hw p{margin:4px 0 12px;font-size:14px}
 .lnk{background:none;border:0;color:var(--cy);font-weight:700;margin-top:14px;cursor:pointer;text-decoration:underline}
+.pop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:20px}
+.pop .box{width:100%;max-width:380px;background:#141414;border:1px solid var(--line);border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.pop .bell{font-size:46px;line-height:1}.pop h2{margin:10px 0 6px}.pop ul{list-style:none;margin:12px 0 4px;padding:0;text-align:left}
+.pop li{background:#1d1d1d;border-radius:12px;padding:10px 14px;margin-top:8px}.pop li b{color:#fff}.pop li span{display:block;font-size:13px;opacity:.7}
+@media(prefers-reduced-motion:no-preference){.pop .box{animation:popin .22s ease-out}@keyframes popin{from{transform:scale(.94);opacity:0}}}
 </style></head><body><div class="w" id="v"><p>Cargando…</p></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -50,6 +55,38 @@ const toEmail=u=>{u=String(u||"").trim().toLowerCase();return u.includes("@")?u:
 const slugU=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim().replace(/\s+/g,".").replace(/[^a-z0-9._-]/g,"");
 const head=`<img class="logo" src="logo.png" alt="La House"><h1>Equipo La House</h1>`;
 let pendOff=null;
+/* Aviso de solicitudes nuevas (solo administradores): ventana emergente al abrir o mientras está abierta,
+   y notificación del celular si la app queda en segundo plano y diste permiso. */
+const SEEN_K="lh_seen_pend";
+const seenGet=()=>{try{return JSON.parse(localStorage.getItem(SEEN_K)||"[]")}catch(_){return []}};
+const seenPut=a=>{try{localStorage.setItem(SEEN_K,JSON.stringify(a.slice(-200)))}catch(_){}};
+function pendPop(list){
+  const seen=seenGet(),ids=list.map(x=>x.id);
+  seenPut(seen.filter(id=>ids.includes(id)).concat(seen.filter(id=>!ids.includes(id)).slice(-50)));
+  const nuevos=list.filter(x=>!seen.includes(x.id));
+  if(!nuevos.length)return;
+  const names=nuevos.map(x=>x.name||x.user||"Alguien").join(", ");
+  if(document.visibilityState==="hidden"&&("Notification" in window)&&Notification.permission==="granted"&&navigator.serviceWorker){
+    navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+(nuevos.length===1?" quiere entrar.":" quieren entrar.")+" Toca para revisar.",icon:"icon-192.png",badge:"icon-192.png",tag:"lh-pend",renotify:true,data:{url:"accesos/"}})).catch(()=>{});
+  }
+  try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(_){}
+  const old=document.getElementById("pop");if(old)old.remove();
+  const ask=("Notification" in window)&&Notification.permission==="default";
+  const d=document.createElement("div");d.className="pop";d.id="pop";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="box"><div class="bell">🔔</div><h2>${nuevos.length===1?"Nueva solicitud de acceso":nuevos.length+" solicitudes de acceso"}</h2>
+   <ul>${nuevos.slice(0,5).map(x=>`<li><b>${esc(x.name||x.user||"Sin nombre")}</b><span>${esc(roleName(x.role)||"")}${x.user?" · usuario "+esc(x.user):""}</span></li>`).join("")}</ul>
+   ${nuevos.length>5?`<p style="font-size:13px">y ${nuevos.length-5} más</p>`:""}
+   <a class="btn pk" id="popGo" href="accesos/">Revisar ahora</a>
+   ${ask?`<button class="btn" id="popAsk">🔔 Activar avisos del celular</button>`:""}
+   <button class="btn" id="popNo" style="background:transparent">Después</button></div>`;
+  document.body.appendChild(d);
+  const mark=()=>seenPut(seenGet().concat(nuevos.map(x=>x.id)));
+  const close=()=>{mark();d.remove()};
+  d.querySelector("#popGo").onclick=mark;
+  d.querySelector("#popNo").onclick=close;
+  d.onclick=e=>{if(e.target===d)close()};
+  const a=d.querySelector("#popAsk");if(a)a.onclick=async()=>{try{await Notification.requestPermission()}catch(_){}a.remove()};
+}
 const show=h=>{$("v").innerHTML=head+h};
 let busy=false,started=false,off=null;
 
@@ -125,7 +162,8 @@ function paint(user,s){
   $("out").onclick=()=>signOut(auth).then(()=>location.reload());
   if(s.admin&&!pendOff){try{pendOff=onSnapshot(collection(db,"staff"),sn=>{const n=sn.docs.filter(d=>{const x=d.data();return x&&x.pending===true&&!x.active&&x.emplatado!==true&&x.barra!==true&&x.pedidos!==true}).length;
     const el=document.getElementById("pc");if(el){el.style.display=n?"inline":"none";el.textContent=n}
-    try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(_){}},()=>{})}catch(_){}}
+    try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(_){}
+    pendPop(sn.docs.filter(d=>{const x=d.data();return x&&x.pending===true&&!x.active&&x.emplatado!==true&&x.barra!==true&&x.pedidos!==true}).map(d=>Object.assign({id:d.id},d.data())))},()=>{})}catch(_){}}
   else if(s.admin){/* repaint keeps listener */}
 }
 async function start(user){
