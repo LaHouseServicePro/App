@@ -99,6 +99,17 @@ h3.sec{font-size:22px;margin:28px 0 12px}
 .gate h2{font-size:26px}.gate p{margin:0;color:var(--mute)}
 .gbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:14px;font:700 16px Figtree,sans-serif;text-decoration:none;border:1.5px solid var(--line);color:var(--ink);background:var(--bg);cursor:pointer}
 .gbtn.pk{background:var(--red);border-color:var(--red);color:#fff}.gbtn.wa{background:#25d366;border-color:#25d366;color:#04210f}
+@media(max-width:600px){
+ .ev{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 14px 14px 16px}
+ .ev .t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;white-space:normal;font-size:18px}
+ .ev .t small{display:inline;font-size:13px}
+ .ev .tag,.ev .st{vertical-align:middle}
+ nav .wrap{justify-content:space-between;gap:0;padding:0 6px}
+ nav button{padding:0 7px;font-size:15px;height:48px}
+ .now{border-radius:16px}
+ .card{padding:16px}
+}
+@media(max-width:359px){nav button{padding:0 4px;font-size:14px}header h1{font-size:22px}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{opacity:.55}}}
 </style>

@@ -1,5 +1,5 @@
 // Pedidos La House. Sube la versión al cambiar index.html.
-const C="pedidos-v2";
+const C="pedidos-v3";
 const FILES=["./","index.html","icon-192.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 // Solo borra sus propias versiones viejas: no toca las cachés de las otras apps.
