@@ -98,6 +98,7 @@ const howto=(open)=>`<details class="how" ${open?"open":""}><summary>📲 Cómo 
   <p><u>iPhone (Safari):</u> abre este link en <b>Safari</b> → toca <b>Compartir</b> (cuadro con flecha ↑) → <b>Agregar a inicio</b>.</p>
   <p>Si te llegó por WhatsApp: toca los 3 puntos ⋮ y elige <b>Abrir en Chrome</b> (o en Safari) primero.</p>
   <b>3. Entra siempre desde el ícono «La House»</b><p>Ahí verás tus apps y <b>Aprende la carta</b>. Tu usuario y clave son personales.</p></div></details>`;
+const lhPing=(name,u)=>{try{fetch("https://ntfy.sh/lahouse-sp-449faa5b?title="+encodeURIComponent("Nueva solicitud de acceso")+"&tags=bell&priority=high&click="+encodeURIComponent(location.origin+location.pathname.replace(/equipo\/.*$/,"equipo/accesos/")),{method:"POST",mode:"no-cors",body:name+" creó su cuenta en La House (usuario "+u+"). Entra a Accesos para aprobarla."}).catch(()=>{})}catch(_){}};
 function signup(msg){
   show(`<p>Crea tu cuenta. Tu líder la aprueba y te da acceso a tus apps.</p><form id="f">
   <label for="n">Nombre y apellido</label><input class="tx" id="n" autocomplete="name" placeholder="Ej: Ana López">
@@ -116,7 +117,7 @@ function signup(msg){
     if(p!==p2){e.textContent="Las claves no coinciden.";return}
     e.style.color="var(--mute)";e.textContent="Creando tu cuenta…";$("go").disabled=true;busy=true;
     try{const cr=await createUserWithEmailAndPassword(auth,toEmail(us),p);
-      await setDoc(doc(db,"staff",cr.user.uid),{name,role,user:us,active:false,pending:true,self:true,pide:"equipo",created:new Date().toISOString()});
+      await setDoc(doc(db,"staff",cr.user.uid),{name,role,user:us,active:false,pending:true,self:true,pide:"equipo",created:new Date().toISOString()});lhPing(name,us);
       busy=false;started=false;start(cr.user)}
     catch(err){busy=false;const c=err&&err.code||"";e.style.color="";$("go").disabled=false;
       e.textContent=c.includes("email-already")?"Ese usuario ya existe. Elige otro, o toca «Entrar» si es tuyo.":c.includes("weak-password")?"La clave es muy corta.":c.includes("network")?"Sin conexión a internet.":"No se pudo crear la cuenta. Intenta de nuevo."}};
@@ -137,7 +138,7 @@ function complete(user){
   <button class="btn pk" type="submit">Enviar</button><div class="err" id="e"></div></form><button class="lnk" id="out">Salir</button>`);
   $("out").onclick=()=>signOut(auth).then(()=>location.reload());
   $("f").onsubmit=async ev=>{ev.preventDefault();const name=$("n").value.trim();if(!name){$("e").textContent="Escribe tu nombre.";return}
-    try{await setDoc(doc(db,"staff",user.uid),{name,role:$("r").value,user:String(user.email||"").split("@")[0],active:false,pending:true,self:true,pide:"equipo",created:new Date().toISOString()});started=false;start(user)}
+    try{await setDoc(doc(db,"staff",user.uid),{name,role:$("r").value,user:String(user.email||"").split("@")[0],active:false,pending:true,self:true,pide:"equipo",created:new Date().toISOString()});lhPing(name,String(user.email||"").split("@")[0]);started=false;start(user)}
     catch(e){$("e").textContent="No se pudo enviar. Intenta de nuevo."}};
 }
 function paint(user,s){
