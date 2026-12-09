@@ -199,7 +199,11 @@ function render(){
   ${KEYAPPS().map(a=>`<label for="k-${a.k}">${a.name} ${getKey(a)?'<span style="color:#5fe39a">✓ guardada</span>':'<span style="color:#FF7EA6">falta</span>'}</label><input class="tx" id="k-${a.k}" autocomplete="off" autocapitalize="none" placeholder="${getKey(a)?"••••••••":"Escribe la clave"}">`).join("")}
   <div class="row" style="margin-top:8px"><button class="btn sm" id="kSave">Guardar claves</button><button class="btn sm" id="kShow">${SHOWK?"Ocultar":"Ver"} claves guardadas</button></div>
   ${SHOWK?`<div style="margin-top:10px;font-size:14px;line-height:1.8">${KEYAPPS().map(a=>`<div>${a.name}: <b style="color:var(--yel);user-select:all">${esc(getKey(a)||"— no guardada —")}</b></div>`).join("")}</div>`:""}
-  <div class="err" id="kE"></div></div>`;
+  <div class="err" id="kE"></div></div>
+  <h2>Avisos con la app cerrada</h2>
+  <div class="card"><p class="mut sm" style="margin-bottom:10px">Instala la app gratis <b>ntfy</b> (Play Store o App Store), toca <b>+</b> y escribe este tema. Te suena una notificación cada vez que alguien crea su cuenta, aunque el celular esté en reposo. Pásalo solo a otros administradores.</p>
+  <div style="font-size:20px;font-weight:800;text-align:center;padding:12px;border:1px dashed var(--yel);border-radius:12px;color:var(--yel);user-select:all">lahouse-sp-449faa5b</div>
+  <button class="btn sm" id="ntC" type="button" style="width:100%;margin-top:10px">Copiar el tema</button></div>`;
   bind();
 }
 
@@ -268,6 +272,7 @@ function bind(){
       const el=$("p-"+cr.user.uid);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})}
     catch(err){const c=err&&err.code||"";e.style.color="#FF7EA6";e.textContent=c.includes("email-already")?"Ese usuario ya existe. Búscalo en la lista y dale las apps.":c.includes("weak-password")?"La clave es muy corta.":"No se pudo crear: "+(err.message||c)}
     finally{try{await deleteApp(sec)}catch(_){}}};
+  $("ntC").onclick=()=>{try{navigator.clipboard.writeText("lahouse-sp-449faa5b").then(()=>toast("Tema copiado ✓"),()=>toast("lahouse-sp-449faa5b"))}catch(_){toast("lahouse-sp-449faa5b")}};
   // claves
   $("kShow").onclick=()=>{SHOWK=!SHOWK;render()};
   $("kSave").onclick=async()=>{const e=$("kE");e.style.color="var(--mute)";e.textContent="Revisando…";
