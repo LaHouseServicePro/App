@@ -299,7 +299,7 @@ function notify(list){
   const names=list.map(s=>s.name).join(", ");
   toast("🔔 Nueva solicitud: "+names);
   try{if(navigator.setAppBadge){const n=STAFF.filter(isReq).length;n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(_){}
-  if(alertsOn()&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+" quiere entrar. Toca para aprobar.",icon:"../icon-192.png",badge:"../icon-192.png",tag:"lh-pend",renotify:true})).catch(()=>{});
+  if(alertsOn()&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+" quiere entrar. Toca para aprobar.",icon:"../icon-192.png",badge:"../icon-192.png",tag:"lh-pend",renotify:true,silent:true})).catch(()=>{});
 }
 
 let started=false;

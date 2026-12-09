@@ -406,7 +406,7 @@ function lhWatchPending(){
     const ids=pend.map(d=>d.id);
     if(lhSeenPend){const nuevos=pend.filter(d=>!lhSeenPend.has(d.id));
       if(nuevos.length&&window.LH.alertsOn()){const names=nuevos.map(d=>d.data().name).join(", ");
-        navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+" quiere entrar a Servicio Pro. Toca para aprobar.",icon:"icon-192.png",badge:"icon-192.png",tag:"lh-pend",renotify:true})).catch(()=>{})}
+        navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+" quiere entrar a Servicio Pro. Toca para aprobar.",icon:"icon-192.png",badge:"icon-192.png",tag:"lh-pend",renotify:true,silent:true})).catch(()=>{})}
       if(nuevos.length){try{toast("🔔 Nueva solicitud: "+nuevos.map(d=>d.data().name).join(", "))}catch(_){}}}
     lhSeenPend=new Set(ids);
     try{lhPendBanner()}catch(_){}

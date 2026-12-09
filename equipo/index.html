@@ -67,7 +67,7 @@ function pendPop(list){
   if(!nuevos.length)return;
   const names=nuevos.map(x=>x.name||x.user||"Alguien").join(", ");
   if(("Notification" in window)&&Notification.permission==="granted"&&navigator.serviceWorker){
-    navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+(nuevos.length===1?" quiere entrar.":" quieren entrar.")+" Toca para revisar.",icon:"icon-192.png",badge:"icon-192.png",tag:"lh-pend",renotify:true,data:{url:"accesos/"}})).catch(()=>{});
+    navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+(nuevos.length===1?" quiere entrar.":" quieren entrar.")+" Toca para revisar.",icon:"icon-192.png",badge:"icon-192.png",tag:"lh-pend",renotify:true,silent:true,data:{url:"accesos/"}})).catch(()=>{});
   }
   try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(_){}
   const old=document.getElementById("pop");if(old)old.remove();
@@ -86,7 +86,7 @@ function pendPop(list){
   d.querySelector("#popNo").onclick=close;
   d.onclick=e=>{if(e.target===d)close()};
   const a=d.querySelector("#popAsk");if(a)a.onclick=async()=>{let p="default";try{p=await Notification.requestPermission()}catch(_){}a.remove();
-    if(p==="granted"&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+(nuevos.length===1?" quiere entrar.":" quieren entrar.")+" Toca para revisar.",icon:"icon-192.png",badge:"icon-192.png",tag:"lh-pend",renotify:true})).catch(()=>{})};
+    if(p==="granted"&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification("🔔 Nueva solicitud de acceso",{body:names+(nuevos.length===1?" quiere entrar.":" quieren entrar.")+" Toca para revisar.",icon:"icon-192.png",badge:"icon-192.png",tag:"lh-pend",renotify:true,silent:true})).catch(()=>{})};
 }
 const show=h=>{$("v").innerHTML=head+h};
 let busy=false,started=false,off=null;
@@ -98,7 +98,7 @@ const howto=(open)=>`<details class="how" ${open?"open":""}><summary>📲 Cómo 
   <p><u>iPhone (Safari):</u> abre este link en <b>Safari</b> → toca <b>Compartir</b> (cuadro con flecha ↑) → <b>Agregar a inicio</b>.</p>
   <p>Si te llegó por WhatsApp: toca los 3 puntos ⋮ y elige <b>Abrir en Chrome</b> (o en Safari) primero.</p>
   <b>3. Entra siempre desde el ícono «La House»</b><p>Ahí verás tus apps y <b>Aprende la carta</b>. Tu usuario y clave son personales.</p></div></details>`;
-const lhPing=(name,u)=>{try{fetch("https://ntfy.sh/lahouse-sp-449faa5b?title="+encodeURIComponent("Nueva solicitud de acceso")+"&tags=bell&priority=high&click="+encodeURIComponent(location.origin+location.pathname.replace(/equipo\/.*$/,"equipo/accesos/")),{method:"POST",mode:"no-cors",body:name+" creó su cuenta en La House (usuario "+u+"). Entra a Accesos para aprobarla."}).catch(()=>{})}catch(_){}};
+const lhPing=(name,u)=>{try{fetch("https://ntfy.sh/lahouse-sp-449faa5b?title="+encodeURIComponent("Nueva solicitud de acceso")+"&tags=bell&priority=low&click="+encodeURIComponent(location.origin+location.pathname.replace(/equipo\/.*$/,"equipo/accesos/")),{method:"POST",mode:"no-cors",body:name+" creó su cuenta en La House (usuario "+u+"). Entra a Accesos para aprobarla."}).catch(()=>{})}catch(_){}};
 function signup(msg){
   show(`<p>Crea tu cuenta. Tu líder la aprueba y te da acceso a tus apps.</p><form id="f">
   <label for="n">Nombre y apellido</label><input class="tx" id="n" autocomplete="name" placeholder="Ej: Ana López">
