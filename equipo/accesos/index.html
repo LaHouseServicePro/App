@@ -207,9 +207,10 @@ function render(){
 }
 
 function entHTML(s){const L=[];for(const a of APPS){const V=VIS[a.k];const v=V&&V[s.id];if(v&&v.last)L.push({a:a.name,t:v.last,c:v.n||1});else if(has(s,a))L.push({a:a.name,t:null})}
+  {const pc=PROGS[s.id]||{},sv=(VIS.sp||{})[s.id]||{};const t=pc.v_last||sv.c_last||pc.last||null;const c=pc.v_last?(pc.v_n||1):sv.c_last?(sv.c_n||1):0;L.push(t?{a:"Aprende la carta",t,c}:{a:"Aprende la carta",t:null})}
   const r=RSV[s.id];L.push(r&&r.last?{a:"Reseñas en Google",t:r.last,c:r.n||1}:{a:"Reseñas en Google",t:null});
   L.sort((x,y)=>String(y.t||"").localeCompare(String(x.t||"")));
-  return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div class="sm" style="margin-bottom:4px">🕒 <b>Entradas</b></div>${L.map(e=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${e.a}${e.t?` <span class="mut">· ${e.c} ${e.c===1?"vez":"veces"}</span>`:""}</span><span style="white-space:nowrap;color:${e.t?"var(--cy)":"#FF7EA6"}">${e.t?fmtWhen(e.t):"nunca"}</span></div>`).join("")}</div>`}
+  return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div class="sm" style="margin-bottom:4px">🕒 <b>Entradas</b></div>${L.map(e=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${e.a}${e.t&&e.c?` <span class="mut">· ${e.c} ${e.c===1?"vez":"veces"}</span>`:""}</span><span style="white-space:nowrap;color:${e.t?"var(--cy)":"#FF7EA6"}">${e.t?fmtWhen(e.t):"nunca"}</span></div>`).join("")}</div>`}
 function progHTML(){
   const L=STAFF.filter(s=>!isReq(s)).map(s=>({s,p:PROGS[s.id]})).concat(Object.keys(PROGS).filter(id=>!STAFF.some(x=>x.id===id)).map(id=>({s:{id,name:(PROGS[id].name||"Administrador")+(id===ME?" (tú)":""),active:false},p:PROGS[id]}))).sort((a,b)=>((b.p&&b.p.done)||0)-((a.p&&a.p.done)||0)||String((b.p&&b.p.last)||"").localeCompare(String((a.p&&a.p.last)||""))||String(a.s.name).localeCompare(String(b.s.name)));
   if(!L.length)return `<p class="mut">Todavía no hay equipo.</p>`;

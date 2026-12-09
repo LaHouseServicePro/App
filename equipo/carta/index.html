@@ -386,17 +386,22 @@ render();
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const fb=initializeApp({"apiKey": "AIzaSyBYALdajSTvkyBiKIQobsQyNLhapFUYINo", "authDomain": "la-house-service-pro.firebaseapp.com", "projectId": "la-house-service-pro", "storageBucket": "la-house-service-pro.firebasestorage.app", "messagingSenderId": "49435128726", "appId": "1:49435128726:web:0978e5ca2fa46a5ee7a3b7"});
 const db=getFirestore(fb);
 onAuthStateChanged(getAuth(fb),async u=>{if(!u){location.replace("../");return}
   window.LHRESET(u.uid);
   let name="",role="";try{const s=await getDoc(doc(db,"staff",u.uid));if(s.exists()){name=s.data().name||"";role=s.data().role||""}}catch(e){}
   if(!name&&String(u.email||"").toLowerCase()==="machado.rarm@gmail.com")name="Administrador";
-  try{const p=await getDoc(doc(db,"carta_progreso",u.uid));if(p.exists())window.LHPROG(p.data().mods||{})}catch(e){}
+  let vis={};try{const p=await getDoc(doc(db,"carta_progreso",u.uid));const prev=p.exists()?p.data():null;if(prev)window.LHPROG(prev.mods||{});
+    vis={v_last:new Date().toISOString(),v_n:((prev&&prev.v_n)||0)+1};
+    /* registro de entradas: se guarda con el progreso; si no hay permiso, en las entradas de Servicio Pro */
+    if(String(u.email||"").toLowerCase()!=="machado.rarm@gmail.com"){
+      try{await setDoc(doc(db,"carta_progreso",u.uid),Object.assign(prev?{}:{name,role,mods:{},done:0},prev||{},{name:name||(prev&&prev.name)||"",role:role||(prev&&prev.role)||""},vis))}
+      catch(e){vis={};try{await setDoc(doc(db,"servicepro_visitas",u.uid),{c_last:new Date().toISOString(),c_n:increment(1)},{merge:true})}catch(_){}}}}catch(e){}
   let tm=null;window.LHSYNC=mods=>{clearTimeout(tm);tm=setTimeout(()=>{const M=window.LHMODS();const pre=M.sede==="barrio"?"barr-":"prov-";const ids=Object.keys(M.names).filter(k=>k.startsWith(pre)&&!k.endsWith("-examen"));
     const done=ids.filter(k=>mods[k]&&mods[k].done).length;
-    setDoc(doc(db,"carta_progreso",u.uid),{name,role,sede:M.sede||"",mods,mn:Object.fromEntries(Object.keys(mods).map(k=>[k,M.names[k]||k])),total:M.total,done,last:new Date().toISOString()}).catch(()=>{})},800)};
+    setDoc(doc(db,"carta_progreso",u.uid),Object.assign({name,role,sede:M.sede||"",mods,mn:Object.fromEntries(Object.keys(mods).map(k=>[k,M.names[k]||k])),total:M.total,done,last:new Date().toISOString()},vis)).catch(()=>{})},800)};
   try{if(localStorage.getItem("lh_carta"))window.LHSYNC(JSON.parse(localStorage.getItem("lh_carta")))}catch(e){}
 });
 </script>
