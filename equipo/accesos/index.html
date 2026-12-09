@@ -116,7 +116,11 @@ const isReq=s=>s.pending===true&&!APPS.some(a=>has(s,a));
 const pideOf=s=>PIDE[s.pide]||"sp";
 const preset=s=>s.pide==="equipo"?(BYROLE[s.role]||["sp"]):[pideOf(s)];
 
-async function loadVis(){for(const a of APPS){try{const v=await getDocs(collection(db,a.vis));VIS[a.k]={};v.docs.forEach(d=>VIS[a.k][d.id]=d.data())}catch(e){VIS[a.k]=null}}}
+let RSV={};
+async function loadRS(){RSV={};try{const v=await getDocs(collection(db,"resenas_visitas"));v.docs.forEach(d=>RSV[d.id]=d.data())}catch(e){}
+  const SPV=VIS.sp||{};for(const id in SPV){const x=SPV[id];if(x&&x.rs_last&&(!RSV[id]||String(x.rs_last)>String(RSV[id].last||"")))RSV[id]={last:x.rs_last,n:(x.rs_n||0)+((RSV[id]&&RSV[id].n)||0)}}}
+async function loadVis(){await loadVisA();await loadRS()}
+async function loadVisA(){for(const a of APPS){try{const v=await getDocs(collection(db,a.vis));VIS[a.k]={};v.docs.forEach(d=>VIS[a.k][d.id]=d.data())}catch(e){VIS[a.k]=null}}}
 
 async function setApps(id,want){
   const r=doc(db,"staff",id);const s=await getDoc(r);const d=Object.assign({},s.data());
@@ -141,6 +145,7 @@ const waInvite=a=>"https://wa.me/?text="+encodeURIComponent(`Hola 👋 Este es e
 
 function visLine(s){const out=[];for(const a of APPS){if(!has(s,a))continue;const V=VIS[a.k];if(!V)continue;const v=V[s.id];
   out.push(`${a.name}: ${v&&v.last?`<b>${fmtWhen(v.last)}</b> · ${v.n||1} ${(v.n||1)===1?"vez":"veces"}`:`<span style="color:#FF7EA6">nunca</span>`}`)}
+  {const r=RSV[s.id];if(r&&r.last)out.push(`Reseñas: <b>${fmtWhen(r.last)}</b> · ${r.n||1} ${(r.n||1)===1?"vez":"veces"}`)}
   return out.length?`<div class="vis">Última entrada — ${out.join(" · ")}</div>`:""}
 
 function chips(s,req){return `<div class="apps">${APPS.map(a=>{const on=req?preset(s).includes(a.k):has(s,a);
