@@ -116,8 +116,10 @@ const isReq=s=>s.pending===true&&!APPS.some(a=>has(s,a));
 const pideOf=s=>PIDE[s.pide]||"sp";
 const preset=s=>s.pide==="equipo"?(BYROLE[s.role]||["sp"]):[pideOf(s)];
 
-let RSV={};
-async function loadRS(){RSV={};try{const v=await getDocs(collection(db,"resenas_visitas"));v.docs.forEach(d=>RSV[d.id]=d.data())}catch(e){}
+let RSV={},MNV={};
+async function loadMN(){MNV={};try{const v=await getDocs(collection(db,"menus_visitas"));v.docs.forEach(d=>MNV[d.id]=d.data())}catch(e){}
+  const SPV=VIS.sp||{};for(const id in SPV){const x=SPV[id];if(x&&x.m_last&&(!MNV[id]||String(x.m_last)>String(MNV[id].last||"")))MNV[id]={last:x.m_last,n:(x.m_n||0)+((MNV[id]&&MNV[id].n)||0)}}}
+async function loadRS(){await loadMN();RSV={};try{const v=await getDocs(collection(db,"resenas_visitas"));v.docs.forEach(d=>RSV[d.id]=d.data())}catch(e){}
   const SPV=VIS.sp||{};for(const id in SPV){const x=SPV[id];if(x&&x.rs_last&&(!RSV[id]||String(x.rs_last)>String(RSV[id].last||"")))RSV[id]={last:x.rs_last,n:(x.rs_n||0)+((RSV[id]&&RSV[id].n)||0)}}}
 async function loadVis(){await loadVisA();await loadRS()}
 async function loadVisA(){for(const a of APPS){try{const v=await getDocs(collection(db,a.vis));VIS[a.k]={};v.docs.forEach(d=>VIS[a.k][d.id]=d.data())}catch(e){VIS[a.k]=null}}}
@@ -145,6 +147,7 @@ const waInvite=a=>"https://wa.me/?text="+encodeURIComponent(`Hola 👋 Este es e
 
 function visLine(s){const out=[];for(const a of APPS){if(!has(s,a))continue;const V=VIS[a.k];if(!V)continue;const v=V[s.id];
   out.push(`${a.name}: ${v&&v.last?`<b>${fmtWhen(v.last)}</b> · ${v.n||1} ${(v.n||1)===1?"vez":"veces"}`:`<span style="color:#FF7EA6">nunca</span>`}`)}
+  {const m=MNV[s.id];if(m&&m.last)out.push(`Menús: <b>${fmtWhen(m.last)}</b>`)}
   {const r=RSV[s.id];if(r&&r.last)out.push(`Reseñas: <b>${fmtWhen(r.last)}</b> · ${r.n||1} ${(r.n||1)===1?"vez":"veces"}`)}
   return out.length?`<div class="vis">Última entrada — ${out.join(" · ")}</div>`:""}
 
@@ -208,6 +211,7 @@ function render(){
 
 function entHTML(s){const L=[];for(const a of APPS){const V=VIS[a.k];const v=V&&V[s.id];if(v&&v.last)L.push({a:a.name,t:v.last,c:v.n||1});else if(has(s,a))L.push({a:a.name,t:null})}
   {const pc=PROGS[s.id]||{},sv=(VIS.sp||{})[s.id]||{};const t=pc.v_last||sv.c_last||pc.last||null;const c=pc.v_last?(pc.v_n||1):sv.c_last?(sv.c_n||1):0;L.push(t?{a:"Aprende la carta",t,c}:{a:"Aprende la carta",t:null})}
+  {const m=MNV[s.id];L.push(m&&m.last?{a:"Menús digitales",t:m.last,c:m.n||1}:{a:"Menús digitales",t:null})}
   const r=RSV[s.id];L.push(r&&r.last?{a:"Reseñas en Google",t:r.last,c:r.n||1}:{a:"Reseñas en Google",t:null});
   L.sort((x,y)=>String(y.t||"").localeCompare(String(x.t||"")));
   return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div class="sm" style="margin-bottom:4px">🕒 <b>Entradas</b></div>${L.map(e=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${e.a}${e.t&&e.c?` <span class="mut">· ${e.c} ${e.c===1?"vez":"veces"}</span>`:""}</span><span style="white-space:nowrap;color:${e.t?"var(--cy)":"#FF7EA6"}">${e.t?fmtWhen(e.t):"nunca"}</span></div>`).join("")}</div>`}

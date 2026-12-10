@@ -52,7 +52,16 @@ show();
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const fb=initializeApp({"apiKey": "AIzaSyBYALdajSTvkyBiKIQobsQyNLhapFUYINo", "authDomain": "la-house-service-pro.firebaseapp.com", "projectId": "la-house-service-pro", "storageBucket": "la-house-service-pro.firebasestorage.app", "messagingSenderId": "49435128726", "appId": "1:49435128726:web:0978e5ca2fa46a5ee7a3b7"});
-onAuthStateChanged(getAuth(fb),u=>{if(!u)location.replace("../")});
+const db=getFirestore(fb);
+onAuthStateChanged(getAuth(fb),async u=>{if(!u){location.replace("../");return}
+  if(String(u.email||"").toLowerCase()==="machado.rarm@gmail.com")return;
+  let name="",role="";try{const s=await getDoc(doc(db,"staff",u.uid));if(s.exists()){name=s.data().name||"";role=s.data().role||""}}catch(e){}
+  const now=new Date().toISOString();
+  /* registro de quién abre Menús; si la colección propia no tiene permiso, se guarda en las entradas de Servicio Pro */
+  try{await setDoc(doc(db,"menus_visitas",u.uid),{name,role,last:now,n:increment(1)},{merge:true})}
+  catch(e){try{await setDoc(doc(db,"servicepro_visitas",u.uid),{m_last:now,m_n:increment(1)},{merge:true})}catch(_){}}
+});
 </script>
 </body></html>
