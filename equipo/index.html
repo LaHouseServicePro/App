@@ -144,7 +144,7 @@ function complete(user){
 function paint(user,s){
   const mine=APPS.filter(a=>a.has(s));
   const outB=`<button class="lnk" id="out">Cerrar sesión</button>`;
-  const carta=`<a class="app" href="resenas/" style="border-color:#6b5400"><div class="ic" style="background:#2a2400">💬</div><div><b>Reseñas en Google</b><span>QR de Provenza y El Barrio para el cliente</span></div><div class="ar">›</div></a><a class="app" href="carta/" style="border-color:#7a6a00"><div class="ic" style="background:#3a3500">📖</div><div><b>Aprende la carta</b><span>Módulos y quiz de cócteles, comida y licor</span></div><div class="ar">›</div></a>`;
+  const carta=`<a class="app" href="resenas/" style="border-color:#6b5400"><div class="ic" style="background:#2a2400">💬</div><div><b>Reseñas en Google</b><span>QR de Provenza y El Barrio para el cliente</span></div><div class="ar">›</div></a><a class="app" href="menus/" style="border-color:#0d5c60"><div class="ic" style="background:#0a2e30">📱</div><div><b>Menús digitales</b><span>QR de Bar y Disco, Provenza y El Barrio</span></div><div class="ar">›</div></a><a class="app" href="carta/" style="border-color:#7a6a00"><div class="ic" style="background:#3a3500">📖</div><div><b>Aprende la carta</b><span>Módulos y quiz de cócteles, comida y licor</span></div><div class="ar">›</div></a>`;
   if(mine.length){
     show(`<h2>Hola, ${esc(String(s.name||"").split(" ")[0])} 👋</h2><p>Toca una app para entrar.</p>
     ${carta}${mine.map(a=>`<a class="app" href="${a.url}"><div class="ic" style="background:${a.bg}">${a.ic}</div><div><b>${a.name}</b><span>${a.desc}</span></div><div class="ar">›</div></a>`).join("")}
