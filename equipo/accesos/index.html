@@ -175,6 +175,9 @@ function render(){
   <a class="btn wa" style="width:100%" href="${waJoin()}" target="_blank" rel="noopener">📲 Enviar link del equipo por WhatsApp</a>
   <div class="row" style="margin-top:8px"><input class="tx" readonly value="${JOIN}" style="flex:1;min-height:42px;font-size:14px"><button class="btn sm" id="cpy">Copiar</button></div>
 
+  <h2>Uso de Menús y Reseñas</h2>
+  ${repHTML()}
+
   <h2>Progreso del equipo</h2>
   ${progHTML()}
 
@@ -215,6 +218,23 @@ function entHTML(s){const L=[];for(const a of APPS){const V=VIS[a.k];const v=V&&
   const r=RSV[s.id];L.push(r&&r.last?{a:"Reseñas en Google",t:r.last,c:r.n||1}:{a:"Reseñas en Google",t:null});
   L.sort((x,y)=>String(y.t||"").localeCompare(String(x.t||"")));
   return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div class="sm" style="margin-bottom:4px">🕒 <b>Entradas</b></div>${L.map(e=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${e.a}${e.t&&e.c?` <span class="mut">· ${e.c} ${e.c===1?"vez":"veces"}</span>`:""}</span><span style="white-space:nowrap;color:${e.t?"var(--cy)":"#FF7EA6"}">${e.t?fmtWhen(e.t):"nunca"}</span></div>`).join("")}</div>`}
+function repData(){const L=STAFF.filter(s=>!isReq(s)&&s.active!==false).map(s=>{const m=MNV[s.id]||{},r=RSV[s.id]||{};return{s,mn:m.last?(m.n||1):0,ml:m.last||"",rn:r.last?(r.n||1):0,rl:r.last||""}});
+  L.sort((a,b)=>(b.mn+b.rn)-(a.mn+a.rn)||String(a.s.name).localeCompare(String(b.s.name)));return L}
+function repText(){const L=repData(),f=x=>x?fmtWhen(x).replace(/<[^>]+>/g,""):"nunca";
+  const tm=L.reduce((t,x)=>t+x.mn,0),tr=L.reduce((t,x)=>t+x.rn,0);
+  return "📊 Uso de Menús digitales y Reseñas — La House\n\n"+L.map(x=>`• ${x.s.name}: Menús ${x.mn} (${f(x.ml)}) · Reseñas ${x.rn} (${f(x.rl)})`).join("\n")
+   +`\n\nTotal: Menús ${tm} · Reseñas ${tr}`+((n=>n.length?"\nSin usar ninguno: "+n.join(", "):"")(L.filter(x=>!x.mn&&!x.rn).map(x=>x.s.name)))}
+function repHTML(){const L=repData();if(!L.length)return `<p class="mut">Todavía no hay equipo.</p>`;
+  const tm=L.reduce((t,x)=>t+x.mn,0),tr=L.reduce((t,x)=>t+x.rn,0),um=L.filter(x=>x.mn).length,ur=L.filter(x=>x.rn).length,none=L.filter(x=>!x.mn&&!x.rn);
+  const cell=(n,t)=>n?`<b>${n}</b><div class="mut" style="font-size:11px">${fmtWhen(t)}</div>`:`<span style="color:#FF7EA6">—</span>`;
+  return `<div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+   <div style="background:#0a2e30;border-radius:12px;padding:10px;text-align:center"><div style="font-size:24px;font-weight:800">${tm}</div><div class="sm">📱 Menús · ${um} de ${L.length} personas</div></div>
+   <div style="background:#2a2400;border-radius:12px;padding:10px;text-align:center"><div style="font-size:24px;font-weight:800">${tr}</div><div class="sm">💬 Reseñas · ${ur} de ${L.length} personas</div></div></div>
+   <table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr class="mut sm"><th style="text-align:left;padding:6px 0">Persona</th><th style="padding:6px 4px">📱 Menús</th><th style="padding:6px 4px">💬 Reseñas</th></tr></thead>
+   <tbody>${L.map(x=>`<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">${esc(x.s.name)}</td><td style="text-align:center">${cell(x.mn,x.ml)}</td><td style="text-align:center">${cell(x.rn,x.rl)}</td></tr>`).join("")}</tbody></table>
+   ${none.length?`<p class="mut sm" style="margin-top:10px">Sin usar ninguno: <b>${none.map(x=>esc(x.s.name)).join(", ")}</b></p>`:""}
+   <p class="mut sm" style="margin-top:8px">Cuenta cuántas veces cada persona abrió cada panel: Reseñas desde el 9 y Menús desde el 10 de diciembre.</p>
+   <a class="btn wa" style="width:100%;margin-top:10px" id="repWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(repText())}">📲 Enviar resumen por WhatsApp</a></div>`}
 function progHTML(){
   const L=STAFF.filter(s=>!isReq(s)).map(s=>({s,p:PROGS[s.id]})).concat(Object.keys(PROGS).filter(id=>!STAFF.some(x=>x.id===id)).map(id=>({s:{id,name:(PROGS[id].name||"Administrador")+(id===ME?" (tú)":""),active:false},p:PROGS[id]}))).sort((a,b)=>((b.p&&b.p.done)||0)-((a.p&&a.p.done)||0)||String((b.p&&b.p.last)||"").localeCompare(String((a.p&&a.p.last)||""))||String(a.s.name).localeCompare(String(b.s.name)));
   if(!L.length)return `<p class="mut">Todavía no hay equipo.</p>`;
