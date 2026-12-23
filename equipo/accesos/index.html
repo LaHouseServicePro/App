@@ -145,10 +145,11 @@ function waAccess(s){
 const waJoin=()=>"https://wa.me/?text="+encodeURIComponent(`Hola 👋 Este es el link del *Equipo La House*:\n\n${JOIN}\n\nAsí lo haces:\n1️⃣ Ábrelo en *Chrome* (Android) o *Safari* (iPhone). Si lo abres desde WhatsApp, toca ⋮ y «Abrir en Chrome».\n2️⃣ Toca *Crear mi cuenta* y llena tus datos.\n3️⃣ Instálala: Android → ⋮ → *Instalar app*. iPhone → Compartir ↑ → *Agregar a inicio*.\n4️⃣ Cuando te apruebe, entra desde el ícono *La House* y verás tus apps.`);
 const waInvite=a=>"https://wa.me/?text="+encodeURIComponent(`Hola 👋 Este es el link de *${a.name} - La House*:\n\n${a.url}\n\nEntra, toca *Crear mi cuenta* y yo te apruebo. Si ya tienes usuario de otra app de La House, entra con ese mismo.`);
 
+function qrBox(s){const m=MNV[s.id]||{},r=RSV[s.id]||{};
+  const it=(ic,lb,x)=>`<div style="flex:1;background:#141414;border:1px solid var(--line);border-radius:10px;padding:7px 9px"><div class="sm">${ic} ${lb}</div>${x.last?`<div><b style="font-size:17px">${x.n||1}</b> <span class="mut sm">${(x.n||1)===1?"vez":"veces"}</span></div><div class="mut" style="font-size:11px">${fmtWhen(x.last)}</div>`:`<div style="color:#FF7EA6;font-weight:700">Nunca</div>`}</div>`;
+  return `<div style="display:flex;gap:6px;margin-top:8px">${it("📱","QR Menús",m)}${it("💬","QR Reseñas",r)}</div>`}
 function visLine(s){const out=[];for(const a of APPS){if(!has(s,a))continue;const V=VIS[a.k];if(!V)continue;const v=V[s.id];
   out.push(`${a.name}: ${v&&v.last?`<b>${fmtWhen(v.last)}</b> · ${v.n||1} ${(v.n||1)===1?"vez":"veces"}`:`<span style="color:#FF7EA6">nunca</span>`}`)}
-  {const m=MNV[s.id];if(m&&m.last)out.push(`Menús: <b>${fmtWhen(m.last)}</b>`)}
-  {const r=RSV[s.id];if(r&&r.last)out.push(`Reseñas: <b>${fmtWhen(r.last)}</b> · ${r.n||1} ${(r.n||1)===1?"vez":"veces"}`)}
   return out.length?`<div class="vis">Última entrada — ${out.join(" · ")}</div>`:""}
 
 function chips(s,req){return `<div class="apps">${APPS.map(a=>{const on=req?preset(s).includes(a.k):has(s,a);
@@ -175,19 +176,17 @@ function render(){
   <a class="btn wa" style="width:100%" href="${waJoin()}" target="_blank" rel="noopener">📲 Enviar link del equipo por WhatsApp</a>
   <div class="row" style="margin-top:8px"><input class="tx" readonly value="${JOIN}" style="flex:1;min-height:42px;font-size:14px"><button class="btn sm" id="cpy">Copiar</button></div>
 
-  <h2>Uso de Menús y Reseñas</h2>
-  ${repHTML()}
-
   <h2>Progreso del equipo</h2>
   ${progHTML()}
 
   <h2>Equipo (${STAFF.filter(s=>!isReq(s)).length})</h2>
+  <a class="btn wa sm" style="width:100%;margin-bottom:10px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(repText())}">📲 Resumen de uso de QR por WhatsApp</a>
   <p class="mut sm" style="margin-bottom:10px">Toca una app para darle o quitarle el acceso a esa persona. Se guarda al instante.</p>
   <input class="q" id="q" type="search" placeholder="Buscar por nombre o usuario" value="${esc(Q)}">
   <div class="tabs">${[["all","Todos"],...APPS.map(a=>[a.k,a.name]),["none","Sin acceso"]].map(([k,n])=>`<button data-f="${k}" class="${FILTER===k?"on":""}">${n}</button>`).join("")}</div>
   ${people.map(s=>`<div class="card" id="p-${esc(s.id)}" ${LAST===s.id?'style="outline:3px solid #25d366"':""}><div class="h"><div><b>${esc(s.name)}</b>${s.admin?' <span class="badge" style="background:var(--pur)">Admin</span>':""}
     <div class="mut sm">${esc(roleName(s.role))} · usuario <b style="color:#fff">${esc(s.user||"")}</b>${s.pass?` · clave <b style="color:#fff">${esc(s.pass)}</b>`:""}</div></div></div>
-    ${chips(s,false)}${visLine(s)}
+    ${chips(s,false)}${qrBox(s)}${visLine(s)}
     <div class="row" style="margin-top:10px">${APPS.some(a=>has(s,a))&&s.user?`<a class="btn wa sm" href="${waAccess(s)}" target="_blank" rel="noopener">Enviar accesos por WhatsApp</a>`:""}
     ${ME&&s.id===ME?"":`<button class="btn sm" data-adm="${esc(s.id)}" style="${s.admin?"":"border-color:var(--pur);color:#d9a8ff"}">${s.admin?"Quitar administrador":"Hacer administrador"}</button><button class="btn sm" data-del="${esc(s.id)}" style="color:#FF7EA6">Eliminar</button>`}</div></div>`).join("")||'<p class="mut">Nadie con ese filtro.</p>'}
 
