@@ -212,13 +212,14 @@ function render(){
 }
 
 const ING_IC={sp:"⭐",emp:"🍽️",bar:"🍹",ped:"📦"};
-function ingData(s){const L=[];for(const a of APPS){const v=(VIS[a.k]||{})[s.id];if((v&&v.last)||has(s,a))L.push({ic:ING_IC[a.k]||"•",a:a.name,t:v&&v.last||null,c:v&&v.last?(v.n||1):0})}
-  {const pc=PROGS[s.id]||{},sv=(VIS.sp||{})[s.id]||{};const t=pc.v_last||sv.c_last||pc.last||null;const c=pc.v_last?(pc.v_n||1):sv.c_last?(sv.c_n||1):0;L.push({ic:"📖",a:"Aprende la carta",t,c})}
-  {const m=MNV[s.id]||{};L.push({ic:"📱",a:"QR Menús",t:m.last||null,c:m.last?(m.n||1):0})}
-  {const r=RSV[s.id]||{};L.push({ic:"💬",a:"QR Reseñas",t:r.last||null,c:r.last?(r.n||1):0})}
+function ingData(s){const L=[];const any=s.admin===true||APPS.some(a=>has(s,a));
+  for(const a of APPS){const v=(VIS[a.k]||{})[s.id];L.push({ic:ING_IC[a.k]||"•",a:a.name,na:!(has(s,a)||s.admin===true),t:v&&v.last||null,c:v&&v.last?(v.n||1):0})}
+  {const pc=PROGS[s.id]||{},sv=(VIS.sp||{})[s.id]||{};const t=pc.v_last||sv.c_last||pc.last||null;const c=pc.v_last?(pc.v_n||1):sv.c_last?(sv.c_n||1):0;L.push({ic:"📖",a:"Aprende la carta",na:!(any||s.pending===true),t,c})}
+  {const m=MNV[s.id]||{};L.push({ic:"📱",a:"QR Menús",na:!any,t:m.last||null,c:m.last?(m.n||1):0})}
+  {const r=RSV[s.id]||{};L.push({ic:"💬",a:"QR Reseñas",na:!any,t:r.last||null,c:r.last?(r.n||1):0})}
   return L}
 function ingHTML(s){const L=ingData(s);
-  return `<div style="margin-top:8px"><div class="sm mut" style="margin-bottom:5px">Ingresos · veces y último ingreso</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${L.map(e=>`<div style="background:#141414;border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0"><div class="sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.ic} ${e.a}</div>${e.t?`<div><b style="font-size:17px">${e.c||"—"}</b>${e.c?` <span class="mut sm">${e.c===1?"vez":"veces"}</span>`:""}</div><div class="mut" style="font-size:11px">${fmtWhen(e.t)}</div>`:`<div style="color:#FF7EA6;font-weight:700">Nunca</div>`}</div>`).join("")}</div></div>`}
+  return `<div style="margin-top:8px"><div class="sm mut" style="margin-bottom:5px">Ingresos · veces y último ingreso</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${L.map(e=>`<div style="background:#141414;border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0;${e.na?"opacity:.5":""}"><div class="sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.ic} ${e.a}</div>${e.na?`<div class="mut" style="font-weight:700">N/A</div><div class="mut" style="font-size:11px">Sin autorización</div>`:e.t?`<div><b style="font-size:17px">${e.c||"—"}</b>${e.c?` <span class="mut sm">${e.c===1?"vez":"veces"}</span>`:""}</div><div class="mut" style="font-size:11px">${fmtWhen(e.t)}</div>`:`<div style="color:#FF7EA6;font-weight:700">Nunca</div>`}</div>`).join("")}</div></div>`}
 function entHTML(s){return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:4px">${ingHTML(s)}</div>`}
 function repData(){const L=STAFF.filter(s=>!isReq(s)&&s.active!==false).map(s=>{const m=MNV[s.id]||{},r=RSV[s.id]||{};return{s,mn:m.last?(m.n||1):0,ml:m.last||"",rn:r.last?(r.n||1):0,rl:r.last||""}});
   L.sort((a,b)=>String(a.s.name||"").localeCompare(String(b.s.name||""),"es",{sensitivity:"base"}));return L}
@@ -241,7 +242,7 @@ function progHTML(){
   const L=STAFF.filter(s=>!isReq(s)).map(s=>({s,p:PROGS[s.id]})).concat(Object.keys(PROGS).filter(id=>!STAFF.some(x=>x.id===id)).map(id=>({s:{id,name:(PROGS[id].name||"Administrador")+(id===ME?" (tú)":""),active:false},p:PROGS[id]}))).sort((a,b)=>String(a.s.name||"").localeCompare(String(b.s.name||""),"es",{sensitivity:"base"}));
   if(!L.length)return `<p class="mut">Todavía no hay equipo.</p>`;
   const tema=k=>/(^|-)coc-/.test(k)?"🍹":/(^|-)food-/.test(k)?"🍽️":/(^|-)sal-/.test(k)?"🥫":"🥃";
-  return `<p class="mut sm" style="margin-bottom:8px">Avance e ingresos de cada persona. Toca una persona para ver sus módulos.</p>`+L.map(({s,p})=>{
+  return `<p class="mut sm" style="margin-bottom:8px">Toca una persona para ver sus ingresos y sus módulos.</p>`+L.map(({s,p})=>{
     const tot=(p&&p.total)||26,done=(p&&p.done)||0,pc=Math.round(done/tot*100);const mods=(p&&p.mods)||{};const ks=Object.keys(mods);
     const ex=ks.filter(k=>k.endsWith("-examen")&&mods[k].done).length;
     const avg=ks.length?Math.round(ks.reduce((a,k)=>a+(mods[k].best||0),0)/ks.length):0;
@@ -252,7 +253,7 @@ function progHTML(){
     return `<div class="card" style="padding:12px 14px;cursor:pointer" data-pp="${esc(s.id)}"><div class="h"><div><b>${esc(s.name)}</b><div class="mut sm">${p&&p.sede?"📍 "+(p.sede==="barrio"?"El Barrio":"Provenza")+" · ":""}${p&&p.last?"Último estudio: "+fmtWhen(p.last):"No ha empezado"}</div></div><div style="text-align:right"><b style="color:${pc>=100?"#5fe39a":"var(--yel)"}">${done}/${tot}</b><div class="mut sm">${ex?ex+" examen"+(ex>1?"es":"")+" 🏆":""}</div></div></div>
     ${spLine}<div class="sm" style="margin-top:8px">📖 <b>Aprende la carta</b></div><div style="height:8px;background:#222;border-radius:99px;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:linear-gradient(90deg,var(--pink),var(--yel))"></i></div>
     ${ks.length?`<div class="mut sm" style="margin-top:6px">Promedio ${avg}%${weak?` · Le cuesta: <b style="color:#FF7EA6">${esc((p.mn||{})[weak]||weak)}</b>`:""}</div>`:""}
-    ${ingHTML(s)}
+    ${open?ingHTML(s):""}
     ${open&&ks.length?`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">${ks.sort().map(k=>{const m=mods[k];return `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${tema(k)} ${esc((p.mn||{})[k]||k)}</span><span style="white-space:nowrap;color:${m.done?"#5fe39a":m.tries?"var(--yel)":"var(--mute)"}">${m.done?"✓ ":""}${m.tries?m.best+"% · "+m.tries+" "+(m.tries>1?"intentos":"intento"):"Estudiando"}</span></div>`}).join("")}</div>`:""}
   </div>`}).join("");
 }
