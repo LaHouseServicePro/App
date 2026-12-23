@@ -1,3 +1,4 @@
+/* v2: las páginas siempre se piden frescas (sin caché del navegador) */
 // Pedidos La House. Sube la versión al cambiar index.html.
 const C="pedidos-v3";
 const FILES=["./","index.html","icon-192.png","apple-touch-icon.png"];
@@ -11,6 +12,6 @@ self.addEventListener("fetch",e=>{
   const font=u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com";
   if(!own&&!lib&&!font)return; // Firestore y login van siempre directo a internet
   if(own&&(u.pathname.endsWith("contenido.enc")||u.pathname.endsWith("version.txt")))return; // el contenido se guarda descifrado por la app
-  if(own){e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match("index.html"))));return}
+  if(own){e.respondWith((e.request.mode==="navigate"?fetch(e.request.url,{cache:"no-cache",credentials:"same-origin",redirect:"manual"}):fetch(e.request)).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match("index.html"))));return}
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(x=>{const cp=x.clone();caches.open(C).then(c=>c.put(e.request,cp));return x})));
 });
