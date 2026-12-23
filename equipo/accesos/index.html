@@ -186,7 +186,7 @@ function render(){
   <div class="tabs">${[["all","Todos"],...APPS.map(a=>[a.k,a.name]),["none","Sin acceso"]].map(([k,n])=>`<button data-f="${k}" class="${FILTER===k?"on":""}">${n}</button>`).join("")}</div>
   ${people.map(s=>`<div class="card" id="p-${esc(s.id)}" ${LAST===s.id?'style="outline:3px solid #25d366"':""}><div class="h"><div><b>${esc(s.name)}</b>${s.admin?' <span class="badge" style="background:var(--pur)">Admin</span>':""}
     <div class="mut sm">${esc(roleName(s.role))} · usuario <b style="color:#fff">${esc(s.user||"")}</b>${s.pass?` · clave <b style="color:#fff">${esc(s.pass)}</b>`:""}</div></div></div>
-    ${chips(s,false)}${qrBox(s)}${visLine(s)}
+    ${chips(s,false)}${ingHTML(s)}
     <div class="row" style="margin-top:10px">${APPS.some(a=>has(s,a))&&s.user?`<a class="btn wa sm" href="${waAccess(s)}" target="_blank" rel="noopener">Enviar accesos por WhatsApp</a>`:""}
     ${ME&&s.id===ME?"":`<button class="btn sm" data-adm="${esc(s.id)}" style="${s.admin?"":"border-color:var(--pur);color:#d9a8ff"}">${s.admin?"Quitar administrador":"Hacer administrador"}</button><button class="btn sm" data-del="${esc(s.id)}" style="color:#FF7EA6">Eliminar</button>`}</div></div>`).join("")||'<p class="mut">Nadie con ese filtro.</p>'}
 
@@ -211,12 +211,15 @@ function render(){
   bind();
 }
 
-function entHTML(s){const L=[];for(const a of APPS){const V=VIS[a.k];const v=V&&V[s.id];if(v&&v.last)L.push({a:a.name,t:v.last,c:v.n||1});else if(has(s,a))L.push({a:a.name,t:null})}
-  {const pc=PROGS[s.id]||{},sv=(VIS.sp||{})[s.id]||{};const t=pc.v_last||sv.c_last||pc.last||null;const c=pc.v_last?(pc.v_n||1):sv.c_last?(sv.c_n||1):0;L.push(t?{a:"Aprende la carta",t,c}:{a:"Aprende la carta",t:null})}
-  {const m=MNV[s.id];L.push(m&&m.last?{a:"Menús digitales",t:m.last,c:m.n||1}:{a:"Menús digitales",t:null})}
-  const r=RSV[s.id];L.push(r&&r.last?{a:"Reseñas en Google",t:r.last,c:r.n||1}:{a:"Reseñas en Google",t:null});
-  L.sort((x,y)=>String(y.t||"").localeCompare(String(x.t||"")));
-  return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div class="sm" style="margin-bottom:4px">🕒 <b>Entradas</b></div>${L.map(e=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px"><span>${e.a}${e.t&&e.c?` <span class="mut">· ${e.c} ${e.c===1?"vez":"veces"}</span>`:""}</span><span style="white-space:nowrap;color:${e.t?"var(--cy)":"#FF7EA6"}">${e.t?fmtWhen(e.t):"nunca"}</span></div>`).join("")}</div>`}
+const ING_IC={sp:"⭐",emp:"🍽️",bar:"🍹",ped:"📦"};
+function ingData(s){const L=[];for(const a of APPS){const v=(VIS[a.k]||{})[s.id];if((v&&v.last)||has(s,a))L.push({ic:ING_IC[a.k]||"•",a:a.name,t:v&&v.last||null,c:v&&v.last?(v.n||1):0})}
+  {const pc=PROGS[s.id]||{},sv=(VIS.sp||{})[s.id]||{};const t=pc.v_last||sv.c_last||pc.last||null;const c=pc.v_last?(pc.v_n||1):sv.c_last?(sv.c_n||1):0;L.push({ic:"📖",a:"Aprende la carta",t,c})}
+  {const m=MNV[s.id]||{};L.push({ic:"📱",a:"QR Menús",t:m.last||null,c:m.last?(m.n||1):0})}
+  {const r=RSV[s.id]||{};L.push({ic:"💬",a:"QR Reseñas",t:r.last||null,c:r.last?(r.n||1):0})}
+  return L}
+function ingHTML(s){const L=ingData(s);
+  return `<div style="margin-top:8px"><div class="sm mut" style="margin-bottom:5px">Ingresos · veces y último ingreso</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${L.map(e=>`<div style="background:#141414;border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0"><div class="sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.ic} ${e.a}</div>${e.t?`<div><b style="font-size:17px">${e.c||"—"}</b>${e.c?` <span class="mut sm">${e.c===1?"vez":"veces"}</span>`:""}</div><div class="mut" style="font-size:11px">${fmtWhen(e.t)}</div>`:`<div style="color:#FF7EA6;font-weight:700">Nunca</div>`}</div>`).join("")}</div></div>`}
+function entHTML(s){return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:4px">${ingHTML(s)}</div>`}
 function repData(){const L=STAFF.filter(s=>!isReq(s)&&s.active!==false).map(s=>{const m=MNV[s.id]||{},r=RSV[s.id]||{};return{s,mn:m.last?(m.n||1):0,ml:m.last||"",rn:r.last?(r.n||1):0,rl:r.last||""}});
   L.sort((a,b)=>String(a.s.name||"").localeCompare(String(b.s.name||""),"es",{sensitivity:"base"}));return L}
 function repText(){const L=repData(),f=x=>x?fmtWhen(x).replace(/<[^>]+>/g,""):"nunca";
