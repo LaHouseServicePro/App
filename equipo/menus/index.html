@@ -28,10 +28,10 @@ p{color:var(--mute);margin:8px 0;line-height:1.45}
 <style>html.lhlock body>*{visibility:hidden}</style>
 <script type="module">
 /* Control de acceso: solo entra el equipo activo. Si eliminan o quitan a la persona, sale de inmediato. */
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const ga=initializeApp({"apiKey": "AIzaSyBYALdajSTvkyBiKIQobsQyNLhapFUYINo", "authDomain": "la-house-service-pro.firebaseapp.com", "projectId": "la-house-service-pro", "storageBucket": "la-house-service-pro.firebasestorage.app", "messagingSenderId": "49435128726", "appId": "1:49435128726:web:0978e5ca2fa46a5ee7a3b7"},"lh-gate");const gdb=getFirestore(ga);
+const ga=getApps().length?getApp():initializeApp({"apiKey": "AIzaSyBYALdajSTvkyBiKIQobsQyNLhapFUYINo", "authDomain": "la-house-service-pro.firebaseapp.com", "projectId": "la-house-service-pro", "storageBucket": "la-house-service-pro.firebasestorage.app", "messagingSenderId": "49435128726", "appId": "1:49435128726:web:0978e5ca2fa46a5ee7a3b7"});const gdb=getFirestore(ga);
 const out=()=>location.replace("../"),open_=()=>document.documentElement.classList.remove("lhlock");
 onAuthStateChanged(getAuth(ga),u=>{if(!u){out();return}
   if(String(u.email||"").toLowerCase()==="machado.rarm@gmail.com"){open_();return}
