@@ -160,7 +160,7 @@ function paint(user,s){
   }else{
     const txt=`Hola, soy ${s.name||""}. Quiero acceso a las apps de La House con mi usuario ${s.user||""}. 🙏`;
     show(`<div style="font-size:52px;margin-top:10px">🔒</div><h2>Sin apps por ahora</h2><p>Tu usuario no tiene acceso a ninguna app. Si crees que es un error, habla con tu líder.</p>
-    <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(txt)}">📲 Escribirle al líder</a><div style="margin-top:18px">${carta}</div>${outB}`);
+    <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(txt)}">📲 Escribirle al líder</a>${outB}`);
   }
   $("out").onclick=()=>signOut(auth).then(()=>location.reload());
   if(s.admin&&!pendOff){try{pendOff=onSnapshot(collection(db,"staff"),sn=>{const n=sn.docs.filter(d=>{const x=d.data();return x&&x.pending===true&&!x.active&&x.emplatado!==true&&x.barra!==true&&x.pedidos!==true}).length;
