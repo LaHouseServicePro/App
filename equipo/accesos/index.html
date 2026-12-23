@@ -110,7 +110,7 @@ function loginForm(msg){
 function blocked(t){gate(`<div style="font-size:48px">🚫</div><h2>${esc(t)}</h2><p class="mut">Esta app es solo para administradores.</p><button class="btn" id="o2">Salir</button>`);$("o2").onclick=()=>signOut(auth).then(()=>location.reload())}
 
 /* ---- datos ---- */
-let TEAMP={},PROGS={},OPENP=null,ENTN=10,ME=null,STAFF=[],VIS={sp:{},emp:{},bar:{},ped:{}},FILTER="all",Q="",LAST=null,seen=null;
+let EX=[],EXOPEN=false,OPENX=null,TEAMP={},PROGS={},OPENP=null,ENTN=10,ME=null,STAFF=[],VIS={sp:{},emp:{},bar:{},ped:{}},FILTER="all",Q="",LAST=null,seen=null;
 const has=(s,a)=>a.k==="sp"?s.active===true:s[a.flag]===true;
 const isReq=s=>s.pending===true&&!APPS.some(a=>has(s,a));
 const pideOf=s=>PIDE[s.pide]||"sp";
@@ -189,6 +189,7 @@ function render(){
     ${chips(s,false)}
     <div class="row" style="margin-top:10px">${APPS.some(a=>has(s,a))&&s.user?`<a class="btn wa sm" href="${waAccess(s)}" target="_blank" rel="noopener">Enviar accesos por WhatsApp</a>`:""}
     ${ME&&s.id===ME?"":`<button class="btn sm" data-adm="${esc(s.id)}" style="${s.admin?"":"border-color:var(--pur);color:#d9a8ff"}">${s.admin?"Quitar administrador":"Hacer administrador"}</button><button class="btn sm" data-del="${esc(s.id)}" style="color:#FF7EA6">Eliminar</button>`}</div></div>`).join("")||'<p class="mut">Nadie con ese filtro.</p>'}
+  ${exHTML()}
 
   <h2>Crear usuario</h2>
   <form class="card" id="nf"><label for="nn">Nombre completo</label><input class="tx" id="nn" required placeholder="Ej.: Juan Pérez">
@@ -212,13 +213,13 @@ function render(){
 }
 
 const ING_IC={sp:"⭐",emp:"🍽️",bar:"🍹",ped:"📦"};
-function ingData(s){const L=[];const any=s.admin===true||APPS.some(a=>has(s,a));
-  for(const a of APPS){const v=(VIS[a.k]||{})[s.id];L.push({ic:ING_IC[a.k]||"•",a:a.name,na:!(has(s,a)||s.admin===true),t:v&&v.last||null,c:v&&v.last?(v.n||1):0})}
+function ingData(s,ex){const L=[];const any=ex||s.admin===true||APPS.some(a=>has(s,a));
+  for(const a of APPS){const v=(VIS[a.k]||{})[s.id];L.push({ic:ING_IC[a.k]||"•",a:a.name,na:!ex&&!(has(s,a)||s.admin===true),t:v&&v.last||null,c:v&&v.last?(v.n||1):0})}
   {const pc=PROGS[s.id]||{},sv=(VIS.sp||{})[s.id]||{};const t=pc.v_last||sv.c_last||pc.last||null;const c=pc.v_last?(pc.v_n||1):sv.c_last?(sv.c_n||1):0;L.push({ic:"📖",a:"Aprende la carta",na:!(any||s.pending===true),t,c})}
   {const m=MNV[s.id]||{};L.push({ic:"📱",a:"QR Menús",na:!any,t:m.last||null,c:m.last?(m.n||1):0})}
   {const r=RSV[s.id]||{};L.push({ic:"💬",a:"QR Reseñas",na:!any,t:r.last||null,c:r.last?(r.n||1):0})}
   return L}
-function ingHTML(s){const L=ingData(s);
+function ingHTML(s,ex){const L=ingData(s,ex);
   return `<div style="margin-top:8px"><div class="sm mut" style="margin-bottom:5px">Ingresos · veces y último ingreso</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${L.map(e=>`<div style="background:#141414;border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0;${e.na?"opacity:.5":""}"><div class="sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.ic} ${e.a}</div>${e.na?`<div class="mut" style="font-weight:700">N/A</div><div class="mut" style="font-size:11px">Sin autorización</div>`:e.t?`<div><b style="font-size:17px">${e.c||"—"}</b>${e.c?` <span class="mut sm">${e.c===1?"vez":"veces"}</span>`:""}</div><div class="mut" style="font-size:11px">${fmtWhen(e.t)}</div>`:`<div style="color:#FF7EA6;font-weight:700">Nunca</div>`}</div>`).join("")}</div></div>`}
 function entHTML(s){return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:4px">${ingHTML(s)}</div>`}
 function repData(){const L=STAFF.filter(s=>!isReq(s)&&s.active!==false).map(s=>{const m=MNV[s.id]||{},r=RSV[s.id]||{};return{s,mn:m.last?(m.n||1):0,ml:m.last||"",rn:r.last?(r.n||1):0,rl:r.last||""}});
@@ -238,6 +239,14 @@ function repHTML(){const L=repData();if(!L.length)return `<p class="mut">Todaví
    ${none.length?`<p class="mut sm" style="margin-top:10px">Sin usar ninguno: <b>${none.map(x=>esc(x.s.name)).join(", ")}</b></p>`:""}
    <p class="mut sm" style="margin-top:8px">Cuenta cuántas veces cada persona abrió cada panel: Reseñas desde el 9 y Menús desde el 10 de diciembre.</p>
    <a class="btn wa" style="width:100%;margin-top:10px" id="repWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(repText())}">📲 Enviar resumen por WhatsApp</a></div>`}
+function exHTML(){
+  const orf=Object.keys(PROGS).filter(id=>id!==ME&&!STAFF.some(x=>x.id===id)&&!EX.some(x=>x.id===id)).map(id=>({id,name:PROGS[id].name||"Sin nombre",role:PROGS[id].role,old:true}));
+  const L=EX.concat(orf).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"es",{sensitivity:"base"}));
+  if(!L.length)return "";
+  return `<button class="btn" id="exT" style="width:100%;margin-top:22px;justify-content:space-between;display:flex">🗂️ Ex-miembros (${L.length})<span>${EXOPEN?"▲":"▼"}</span></button>`+(EXOPEN?L.map(s=>{const p=PROGS[s.id]||{};const tot=p.total||26,done=p.done||0,pc=Math.round(done/tot*100);const op=OPENX===s.id;
+    return `<div class="card" style="padding:12px 14px;cursor:pointer;opacity:.85" data-px="${esc(s.id)}"><div class="h"><div><b>${esc(s.name)}</b><div class="mut sm">${esc(roleName(s.role))}${s.removedAt?" · salió "+fmtWhen(s.removedAt):s.old?" · eliminado antes":""}</div></div><div style="text-align:right"><b style="color:var(--yel)">${done}/${tot}</b></div></div>
+    ${op?`<div class="sm" style="margin-top:8px">📖 <b>Aprende la carta</b></div><div style="height:8px;background:#222;border-radius:99px;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:linear-gradient(90deg,var(--pink),var(--yel))"></i></div>${ingHTML(s,true)}
+    ${s.old?"":`<button class="btn sm" data-rein="${esc(s.id)}" style="margin-top:10px">↩️ Reintegrar al equipo</button>`}`:""}</div>`}).join(""):"")}
 function progHTML(){
   const L=STAFF.filter(s=>!isReq(s)).map(s=>({s,p:PROGS[s.id]})).concat(Object.keys(PROGS).filter(id=>id===ME&&!STAFF.some(x=>x.id===id)).map(id=>({s:{id,name:(PROGS[id].name||"Administrador")+(id===ME?" (tú)":""),active:false},p:PROGS[id]}))).sort((a,b)=>String(a.s.name||"").localeCompare(String(b.s.name||""),"es",{sensitivity:"base"}));
   if(!L.length)return `<p class="mut">Todavía no hay equipo.</p>`;
@@ -261,6 +270,11 @@ function bind(){
   const m=$("main");
   $("q").oninput=e=>{Q=e.target.value;const p=e.target.selectionStart;render();const q=$("q");q.focus();try{q.setSelectionRange(p,p)}catch(_){}};
   m.querySelectorAll("[data-pp]").forEach(c=>c.onclick=()=>{OPENP=OPENP===c.dataset.pp?null:c.dataset.pp;render()});
+  {const t=$("exT");if(t)t.onclick=()=>{EXOPEN=!EXOPEN;render()}}
+  m.querySelectorAll("[data-px]").forEach(c=>c.onclick=ev=>{if(ev.target.closest("[data-rein]"))return;OPENX=OPENX===c.dataset.px?null:c.dataset.px;render()});
+  m.querySelectorAll("[data-rein]").forEach(b=>b.onclick=async()=>{const id=b.dataset.rein,s=EX.find(x=>x.id===id);if(!s||!confirm(`¿Reintegrar a ${s.name}? Vuelve a la lista del equipo; luego le marcas sus apps.`))return;
+    try{const r=doc(db,"staff",id);const cur=await getDoc(r);const nd=Object.assign({},cur.data(),{removed:false,pending:false});delete nd.removedAt;await setDoc(r,nd);
+      EX=EX.filter(x=>x.id!==id);STAFF.push(Object.assign({id},nd));LAST=id;render();toast(s.name+" volvió al equipo. Márcale sus apps.")}catch(e){toast("No se pudo. Intenta de nuevo.")}});
   {const b=$("entMore");if(b)b.onclick=()=>{ENTN+=20;render()};const r=$("entRef");if(r)r.onclick=async()=>{r.disabled=true;await loadVis();render();toast("Entradas actualizadas")}}
   {const c=$("cpy");if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(JOIN);toast("Link copiado")}catch(e){toast(JOIN)}}}
   m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;render()});
@@ -281,12 +295,11 @@ function bind(){
     try{const r=doc(db,"staff",id);const d=await getDoc(r);const nd=Object.assign({},d.data(),{admin:on});if(on){nd.active=true;nd.pending=false;await setDoc(doc(db,"team",id),{inactive:false},{merge:true})}
       await setDoc(r,nd);Object.assign(s,nd);LAST=id;render();toast(on?"Ahora es administrador ✓":"Ya no es administrador")}catch(e){toast("No se pudo guardar.")}});
   m.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const id=b.dataset.del,s=STAFF.find(x=>x.id===id);if(!s)return;
-    if(!confirm(`¿Eliminar a ${s.name} (${s.user||""})?\n\nPierde el acceso a todas las apps y se borran su progreso y sus ingresos. Esto no se puede deshacer.`))return;
-    b.disabled=true;try{await setDoc(doc(db,"team",id),{inactive:true},{merge:true}).catch(()=>{});await deleteDoc(doc(db,"staff",id));
-      /* borra también su progreso e ingresos */
-      for(const c of ["carta_progreso","servicepro_visitas","emplatado_visitas","barra_visitas","pedidos_visitas","menus_visitas","resenas_visitas","team"])await deleteDoc(doc(db,c,id)).catch(()=>{});
-      delete PROGS[id];delete TEAMP[id];delete MNV[id];delete RSV[id];for(const k in VIS)if(VIS[k])delete VIS[k][id];
-      STAFF=STAFF.filter(x=>x.id!==id);render();toast(s.name+" eliminado")}
+    if(!confirm(`¿Eliminar a ${s.name} (${s.user||""})?\n\nPierde el acceso a todas las apps y pasa a la lista de ex-miembros, donde queda guardado su progreso.`))return;
+    b.disabled=true;try{await setDoc(doc(db,"team",id),{inactive:true},{merge:true}).catch(()=>{});
+      const r=doc(db,"staff",id);const cur=await getDoc(r);const nd=Object.assign({},cur.data(),{removed:true,removedAt:new Date().toISOString(),active:false,pending:false,admin:false});
+      for(const x of APPS){if(x.flag)nd[x.flag]=false;if(x.key)delete nd[x.key]}delete nd.pass;
+      await setDoc(r,nd);STAFF=STAFF.filter(x=>x.id!==id);EX=EX.filter(x=>x.id!==id).concat([Object.assign({id},nd)]);render();toast(s.name+" pasó a ex-miembros")}
     catch(e){b.disabled=false;toast("No se pudo eliminar. Intenta de nuevo.")}});
   m.querySelectorAll("[data-no]").forEach(b=>b.onclick=async()=>{if(!confirm("¿Rechazar esta solicitud?"))return;const id=b.dataset.no;
     try{const r=doc(db,"staff",id);const s=await getDoc(r);await setDoc(r,Object.assign({},s.data(),{pending:false,active:false}));const x=STAFF.find(y=>y.id===id);if(x){x.pending=false;x.active=false}render();toast("Solicitud rechazada")}
@@ -346,7 +359,7 @@ async function start(user){
   onSnapshot(collection(db,"team"),sn=>{TEAMP={};sn.docs.forEach(d=>TEAMP[d.id]=d.data());const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#nf,.keys"))return;if(STAFF.length)render()},()=>{});
   onSnapshot(collection(db,"carta_progreso"),sn=>{PROGS={};sn.docs.forEach(d=>PROGS[d.id]=d.data());const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#nf,.keys"))return;if(STAFF.length)render()},()=>{});
   onSnapshot(collection(db,"staff"),sn=>{
-    STAFF=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.name);
+    const ALL=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.name);EX=ALL.filter(x=>x.removed===true);STAFF=ALL.filter(x=>x.removed!==true);
     const req=STAFF.filter(isReq);
     if(seen){const nuevos=req.filter(s=>!seen.has(s.id));if(nuevos.length)notify(nuevos)}
     seen=new Set(req.map(s=>s.id));
