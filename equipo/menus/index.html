@@ -37,7 +37,7 @@ onAuthStateChanged(getAuth(ga),u=>{if(!u){out();return}
   if(String(u.email||"").toLowerCase()==="machado.rarm@gmail.com"){open_();return}
   let first=true;
   onSnapshot(doc(gdb,"staff",u.uid),sn=>{const s=sn.exists()?sn.data():null;
-    const ok=!!s&&(s.admin===true&&s.active===true||s.active===true);
+    const ok=!!s&&(s.admin===true||s.active===true||s.emplatado===true||s.barra===true||s.pedidos===true);
     if(!ok){out();return}if(first){first=false;open_()}},
   ()=>{open_()});
 });
