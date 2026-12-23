@@ -24,7 +24,25 @@ p{color:var(--mute);margin:8px 0;line-height:1.45}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:#1b1b1b;font-weight:800;font-size:16px;margin-top:14px;text-decoration:none;color:#fff}
 .tip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:18px;text-align:left}
 .tip b{color:var(--cy)}.tip p{margin:6px 0 0;font-size:14px}
-</style></head><body><div class="w">
+</style><script>document.documentElement.classList.add("lhlock")</script>
+<style>html.lhlock body>*{visibility:hidden}</style>
+<script type="module">
+/* Control de acceso: solo entra el equipo activo. Si eliminan o quitan a la persona, sale de inmediato. */
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const ga=initializeApp({"apiKey": "AIzaSyBYALdajSTvkyBiKIQobsQyNLhapFUYINo", "authDomain": "la-house-service-pro.firebaseapp.com", "projectId": "la-house-service-pro", "storageBucket": "la-house-service-pro.firebasestorage.app", "messagingSenderId": "49435128726", "appId": "1:49435128726:web:0978e5ca2fa46a5ee7a3b7"},"lh-gate");const gdb=getFirestore(ga);
+const out=()=>location.replace("../"),open_=()=>document.documentElement.classList.remove("lhlock");
+onAuthStateChanged(getAuth(ga),u=>{if(!u){out();return}
+  if(String(u.email||"").toLowerCase()==="machado.rarm@gmail.com"){open_();return}
+  let first=true;
+  onSnapshot(doc(gdb,"staff",u.uid),sn=>{const s=sn.exists()?sn.data():null;
+    const ok=!!s&&(s.admin===true&&s.active===true||s.active===true);
+    if(!ok){out();return}if(first){first=false;open_()}},
+  ()=>{open_()});
+});
+</script>
+</head><body><div class="w">
 <div class="top"><a class="back" href="../">‹ Inicio</a><img src="../logo.png" alt="La House"></div>
 <h1>Menús digitales</h1>
 <p>Muéstrale este código al cliente para que vea la carta en su celular.</p>

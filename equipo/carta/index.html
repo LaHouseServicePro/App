@@ -81,7 +81,25 @@ td .nt{display:block;color:var(--mute);font-size:12.5px;margin-top:2px;font-weig
 .sell{background:linear-gradient(135deg,#2a1d00,#1d1400);border:1px solid #6b5400;border-radius:14px;padding:12px 14px;margin-top:16px}.sell b{color:var(--yel)}.sell p{margin-top:4px!important;color:#f3e9b0!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{background:#1f2a2b;color:var(--cy);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700}
 
-</style></head><body>
+</style><script>document.documentElement.classList.add("lhlock")</script>
+<style>html.lhlock body>*{visibility:hidden}</style>
+<script type="module">
+/* Control de acceso: solo entra el equipo activo (o quien espera aprobación). Si eliminan o quitan a la persona, sale de inmediato. */
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const ga=initializeApp({"apiKey": "AIzaSyBYALdajSTvkyBiKIQobsQyNLhapFUYINo", "authDomain": "la-house-service-pro.firebaseapp.com", "projectId": "la-house-service-pro", "storageBucket": "la-house-service-pro.firebasestorage.app", "messagingSenderId": "49435128726", "appId": "1:49435128726:web:0978e5ca2fa46a5ee7a3b7"},"lh-gate");const gdb=getFirestore(ga);
+const out=()=>location.replace("../"),open_=()=>document.documentElement.classList.remove("lhlock");
+onAuthStateChanged(getAuth(ga),u=>{if(!u){out();return}
+  if(String(u.email||"").toLowerCase()==="machado.rarm@gmail.com"){open_();return}
+  let first=true;
+  onSnapshot(doc(gdb,"staff",u.uid),sn=>{const s=sn.exists()?sn.data():null;
+    const ok=!!s&&(s.admin===true&&s.active===true||s.active===true||s.pending===true);
+    if(!ok){out();return}if(first){first=false;open_()}},
+  ()=>{open_()});
+});
+</script>
+</head><body>
 <div class="top" id="top">
  <div class="hd"><a class="back" href="../">‹ Inicio</a><h1>Aprende la carta<small>LA HOUSE</small></h1></div>
  <div class="tabs" role="tablist"><button role="tab" data-t="coc">🍹 Cócteles</button><button role="tab" data-t="food">🍽️ Comida</button><button role="tab" data-t="sal">🥫 Salsas</button><button role="tab" data-t="lic">🥃 Licor</button></div>
