@@ -457,5 +457,15 @@ new MutationObserver(()=>lhDecorate()).observe(document.getElementById("app"),{c
 onAuthStateChanged(auth,u=>{if(signingUp)return;if(u)start(u);else{started=false;loginForm()}});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
+<script type="module">
+/* Si eliminan a la persona o le quitan esta app, se cierra de inmediato aunque la tenga abierta. */
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const wa=initializeApp({"apiKey": "AIzaSyBYALdajSTvkyBiKIQobsQyNLhapFUYINo", "authDomain": "la-house-service-pro.firebaseapp.com", "projectId": "la-house-service-pro", "storageBucket": "la-house-service-pro.firebasestorage.app", "messagingSenderId": "49435128726", "appId": "1:49435128726:web:0978e5ca2fa46a5ee7a3b7"},"lh-watch");const wdb=getFirestore(wa);let wOff=null;
+onAuthStateChanged(getAuth(wa),u=>{if(wOff){wOff();wOff=null}if(!u||String(u.email||"").toLowerCase()==="machado.rarm@gmail.com")return;
+  let had=null;wOff=onSnapshot(doc(wdb,"staff",u.uid),sn=>{const s=sn.exists()?sn.data():null;const ok=!!s&&(s.active===true||s.admin===true);
+    if(had===true&&!ok){location.reload();return}had=ok},()=>{})});
+</script>
 </body>
 </html>
