@@ -136,6 +136,14 @@ async function setApps(id,want){
   if(missing.length)toast("Ojo: falta la clave de contenido de "+missing.join(" y ")+" (abajo, en Claves).");
 }
 
+/* Apps por cargo para los nuevos: cocina → Emplatado, bartender → Barra, líder → las dos. Lo hace el celular de un administrador (tiene las claves de contenido). */
+const AUTO_ROL={co:["emp"],bt:["bar"],le:["emp","bar"]};
+const AUTO_APP={emp:{flag:"emplatado",key:"ek",ls:"lhm_k"},bar:{flag:"barra",key:"bk",ls:"lhb_k"}};
+async function autoRol(list){for(const x of list){if(!x||x.nuevo!==true||x.autoRol===true||x.removed===true||x.active!==true)continue;
+  const want=AUTO_ROL[x.role]||[];const d=Object.assign({},x);delete d.id;let got=0;
+  for(const k of want){const a=AUTO_APP[k];let key="";try{key=localStorage.getItem(a.ls)||""}catch(_){}if(key){d[a.flag]=true;d[a.key]=key;got++}}
+  if(got<want.length)continue; /* falta alguna clave en este celular: lo completa otro administrador o Accesos */
+  d.autoRol=true;try{await setDoc(doc(db,"staff",x.id),d)}catch(_){}}}
 function waAccess(s){
   const apps=APPS.filter(a=>has(s,a));
   const links=apps.map(a=>`• *${a.name}*: ${a.url}`).join("\n")+`\n\nTodas tus apps en un solo lugar: ${JOIN}`;
@@ -165,7 +173,7 @@ function render(){
   $("main").innerHTML=`
   ${keysOk?"":`<div class="card" style="border-color:var(--yel)"><b>⚠️ Falta una clave de contenido.</b><p class="mut sm" style="margin-top:4px">Sin ella, las personas a las que les des Emplatado, Barra o Pedidos no podrán ver su contenido. Escríbela abajo, en «Claves de contenido».</p></div>`}
   ${(()=>{const nv=STAFF.filter(s=>s.nuevo===true&&!isReq(s)).sort((x,y)=>String(y.created||"").localeCompare(String(x.created||"")));return nv.length?`<h2>🆕 Nuevos en el equipo<span class="badge">${nv.length}</span></h2>
-  <p class="mut sm" style="margin-bottom:8px">Entraron solos con el link: tienen Servicio Pro, la carta y los QR. Si alguno necesita Barra, Emplatado o Pedidos, márcaselo en su tarjeta del equipo.</p>
+  <p class="mut sm" style="margin-bottom:8px">Entraron solos con el link: tienen Servicio Pro, la carta y los QR, y según su cargo Emplatado (cocina), Barra (bartender) o las dos (líder). Pedidos se marca a mano en su tarjeta.</p>
   ${nv.map(s=>`<div class="card" style="padding:12px 14px"><div class="h"><div><b>${esc(s.name)}</b><div class="mut sm">${esc(roleName(s.role))} · usuario <b style="color:#fff">${esc(s.user||"")}</b> · entró ${fmtWhen(s.created)}</div></div>
     <button class="btn sm" data-visto="${esc(s.id)}">Visto ✓</button></div></div>`).join("")}`:""})()}
   <h2>Solicitudes${req.length?`<span class="badge">${req.length}</span>`:""}</h2>
@@ -365,7 +373,7 @@ async function start(user){
   onSnapshot(collection(db,"team"),sn=>{TEAMP={};sn.docs.forEach(d=>TEAMP[d.id]=d.data());const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#nf,.keys"))return;if(STAFF.length)render()},()=>{});
   onSnapshot(collection(db,"carta_progreso"),sn=>{PROGS={};sn.docs.forEach(d=>PROGS[d.id]=d.data());const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#nf,.keys"))return;if(STAFF.length)render()},()=>{});
   onSnapshot(collection(db,"staff"),sn=>{
-    const ALL=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.name);EX=ALL.filter(x=>x.removed===true);STAFF=ALL.filter(x=>x.removed!==true);
+    const ALL=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.name);EX=ALL.filter(x=>x.removed===true);STAFF=ALL.filter(x=>x.removed!==true);try{autoRol(STAFF)}catch(_){}
     const req=STAFF.filter(isReq);
     if(seen){const nuevos=req.filter(s=>!seen.has(s.id));if(nuevos.length)notify(nuevos)}
     seen=new Set(req.map(s=>s.id));

@@ -167,12 +167,20 @@ function paint(user,s){
     <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(txt)}">📲 Escribirle al líder</a>${outB}`);
   }
   $("out").onclick=()=>signOut(auth).then(()=>location.reload());
-  if(s.admin&&!pendOff){try{pendOff=onSnapshot(collection(db,"staff"),sn=>{const n=sn.docs.filter(d=>{const x=d.data();return x&&x.pending===true&&!x.active&&x.emplatado!==true&&x.barra!==true&&x.pedidos!==true}).length;
+  if(s.admin&&!pendOff){try{pendOff=onSnapshot(collection(db,"staff"),sn=>{try{autoRol(sn.docs.map(d=>Object.assign({id:d.id},d.data())))}catch(_){};const n=sn.docs.filter(d=>{const x=d.data();return x&&x.pending===true&&!x.active&&x.emplatado!==true&&x.barra!==true&&x.pedidos!==true}).length;
     const el=document.getElementById("pc");if(el){el.style.display=n?"inline":"none";el.textContent=n}
     try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(_){}
     pendPop(sn.docs.filter(d=>{const x=d.data();return x&&x.pending===true&&!x.active&&x.emplatado!==true&&x.barra!==true&&x.pedidos!==true}).map(d=>Object.assign({id:d.id},d.data())))},()=>{})}catch(_){}}
   else if(s.admin){/* repaint keeps listener */}
 }
+/* Apps por cargo para los nuevos: cocina → Emplatado, bartender → Barra, líder → las dos. Lo hace el celular de un administrador (tiene las claves de contenido). */
+const AUTO_ROL={co:["emp"],bt:["bar"],le:["emp","bar"]};
+const AUTO_APP={emp:{flag:"emplatado",key:"ek",ls:"lhm_k"},bar:{flag:"barra",key:"bk",ls:"lhb_k"}};
+async function autoRol(list){for(const x of list){if(!x||x.nuevo!==true||x.autoRol===true||x.removed===true||x.active!==true)continue;
+  const want=AUTO_ROL[x.role]||[];const d=Object.assign({},x);delete d.id;let got=0;
+  for(const k of want){const a=AUTO_APP[k];let key="";try{key=localStorage.getItem(a.ls)||""}catch(_){}if(key){d[a.flag]=true;d[a.key]=key;got++}}
+  if(got<want.length)continue; /* falta alguna clave en este celular: lo completa otro administrador o Accesos */
+  d.autoRol=true;try{await setDoc(doc(db,"staff",x.id),d)}catch(_){}}}
 async function start(user){
   if(started)return;started=true;
   if(ADMIN_EMAILS.includes(String(user.email||"").toLowerCase())){paint(user,{name:"Administrador",user:String(user.email||""),active:true,emplatado:true,barra:true,pedidos:true,admin:true});return}
