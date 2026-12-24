@@ -164,6 +164,10 @@ function render(){
   const keysOk=APPS.filter(a=>a.flag&&a.enc).every(a=>getKey(a));
   $("main").innerHTML=`
   ${keysOk?"":`<div class="card" style="border-color:var(--yel)"><b>⚠️ Falta una clave de contenido.</b><p class="mut sm" style="margin-top:4px">Sin ella, las personas a las que les des Emplatado, Barra o Pedidos no podrán ver su contenido. Escríbela abajo, en «Claves de contenido».</p></div>`}
+  ${(()=>{const nv=STAFF.filter(s=>s.nuevo===true&&!isReq(s)).sort((x,y)=>String(y.created||"").localeCompare(String(x.created||"")));return nv.length?`<h2>🆕 Nuevos en el equipo<span class="badge">${nv.length}</span></h2>
+  <p class="mut sm" style="margin-bottom:8px">Entraron solos con el link: tienen Servicio Pro, la carta y los QR. Si alguno necesita Barra, Emplatado o Pedidos, márcaselo en su tarjeta del equipo.</p>
+  ${nv.map(s=>`<div class="card" style="padding:12px 14px"><div class="h"><div><b>${esc(s.name)}</b><div class="mut sm">${esc(roleName(s.role))} · usuario <b style="color:#fff">${esc(s.user||"")}</b> · entró ${fmtWhen(s.created)}</div></div>
+    <button class="btn sm" data-visto="${esc(s.id)}">Visto ✓</button></div></div>`).join("")}`:""})()}
   <h2>Solicitudes${req.length?`<span class="badge">${req.length}</span>`:""}</h2>
   ${req.length?req.map(s=>`<div class="card req" id="r-${esc(s.id)}"><div class="h"><div><b>${esc(s.name)}</b><div class="mut sm">${esc(roleName(s.role))} · usuario <b style="color:#fff">${esc(s.user||"")}</b> · ${fmtWhen(s.created)}</div>
     <div class="sm" style="margin-top:4px;color:var(--cy)">${s.pide==="equipo"?"Se registró con el link del equipo":"Se registró desde "+esc(APPS.find(a=>a.k===pideOf(s)).name)}</div></div></div>
@@ -172,7 +176,7 @@ function render(){
     :`<p class="mut">No hay solicitudes nuevas.</p>`}
 
   <h2>Invitar al equipo</h2>
-  <p class="mut sm" style="margin-bottom:10px">Un solo link para todos. La persona crea su cuenta, te llega el aviso y tú eliges a qué apps entra.</p>
+  <p class="mut sm" style="margin-bottom:10px">Un solo link para todos. La persona crea su cuenta y entra de una vez con Servicio Pro, la carta y los QR; te aparece en «Nuevos en el equipo».</p>
   <a class="btn wa" style="width:100%" href="${waJoin()}" target="_blank" rel="noopener">📲 Enviar link del equipo por WhatsApp</a>
   <div class="row" style="margin-top:8px"><input class="tx" readonly value="${JOIN}" style="flex:1;min-height:42px;font-size:14px"><button class="btn sm" id="cpy">Copiar</button></div>
 
@@ -270,6 +274,8 @@ function bind(){
   const m=$("main");
   $("q").oninput=e=>{Q=e.target.value;const p=e.target.selectionStart;render();const q=$("q");q.focus();try{q.setSelectionRange(p,p)}catch(_){}};
   m.querySelectorAll("[data-pp]").forEach(c=>c.onclick=()=>{OPENP=OPENP===c.dataset.pp?null:c.dataset.pp;render()});
+  m.querySelectorAll("[data-visto]").forEach(b=>b.onclick=async()=>{const id=b.dataset.visto;b.disabled=true;
+    try{const r=doc(db,"staff",id);const cur=await getDoc(r);const nd=Object.assign({},cur.data());delete nd.nuevo;await setDoc(r,nd);const x=STAFF.find(y=>y.id===id);if(x)delete x.nuevo;render()}catch(e){b.disabled=false;toast("No se pudo. Intenta de nuevo.")}});
   {const t=$("exT");if(t)t.onclick=()=>{EXOPEN=!EXOPEN;render()}}
   m.querySelectorAll("[data-px]").forEach(c=>c.onclick=ev=>{if(ev.target.closest("[data-rein]"))return;OPENX=OPENX===c.dataset.px?null:c.dataset.px;render()});
   m.querySelectorAll("[data-rein]").forEach(b=>b.onclick=async()=>{const id=b.dataset.rein,s=EX.find(x=>x.id===id);if(!s||!confirm(`¿Reintegrar a ${s.name}? Vuelve a la lista del equipo; luego le marcas sus apps.`))return;
